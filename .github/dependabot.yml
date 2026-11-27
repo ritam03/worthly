@@ -10,28 +10,25 @@ updates:
         dependency-type: production
       dev-tooling:
         dependency-type: development
-    # Packages tied to the Expo SDK must be upgraded together, by hand, with
-    # `npx expo install expo@^<next-sdk> --fix`. Dependabot only proposes patch/minor for them.
+    # Packages whose versions the Expo SDK decides (Expo Go ships their native code). Any bump,
+    # even a patch, can mismatch Expo Go, so they only move with an SDK upgrade:
+    # `npx expo install expo@^<next-sdk> --fix`. Dependabot proposes everything else.
     ignore:
       - dependency-name: 'expo'
-        update-types: ['version-update:semver-major']
       - dependency-name: 'expo-*'
-        update-types: ['version-update:semver-major']
       - dependency-name: '@expo/*'
-        update-types: ['version-update:semver-major']
       - dependency-name: 'jest-expo'
-        update-types: ['version-update:semver-major']
       - dependency-name: 'eslint-config-expo'
-        update-types: ['version-update:semver-major']
       - dependency-name: 'react'
-        update-types: ['version-update:semver-minor', 'version-update:semver-major']
       - dependency-name: 'react-dom'
-        update-types: ['version-update:semver-minor', 'version-update:semver-major']
       - dependency-name: '@types/react'
-        update-types: ['version-update:semver-minor', 'version-update:semver-major']
       - dependency-name: 'react-native'
-        update-types: ['version-update:semver-minor', 'version-update:semver-major']
       - dependency-name: 'react-native-*'
+      - dependency-name: '@react-native-community/*'
+      # Pinned by the SDK's TypeScript/ESLint support (eslint-config-expo): majors wait for Expo.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: 'eslint'
         update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
