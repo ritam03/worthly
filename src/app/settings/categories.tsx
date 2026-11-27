@@ -7,11 +7,14 @@ import { Button, FAB, IconButton, SegmentedButtons, Text } from 'react-native-pa
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { EmptyState } from '@/components/EmptyState';
 import type { CategoryWithCounts } from '@/db/repositories/categories';
+import { duplicateGroups } from '@/domain/categories';
 import {
   saveCategoryOrder,
+  removeCategoryMovingEntries,
   useCategoryList,
   type CategoryKind,
 } from '@/features/categories/categoryActions';
+import { showSnackbar } from '@/store/snackbar';
 import { radius, screenPadding, spacing, useAppTheme } from '@/theme';
 
 /** Settings → Categories (UX_FLOWS 4.7): Money | Time lists, reorder, archived, add. */
@@ -20,6 +23,8 @@ export default function CategoriesScreen() {
   const params = useLocalSearchParams<{ kind?: CategoryKind }>();
   const [kind, setKind] = useState<CategoryKind>(params.kind === 'time' ? 'time' : 'money');
   const { active, archived } = useCategoryList(kind);
+  // Same name made on two phones while offline (DATA_MODEL §3): offer to merge into the oldest
+  const duplicates = duplicateGroups([...active, ...archived]);
   const [reorderIds, setReorderIds] = useState<string[] | null>(null);
   const reordering = reorderIds !== null;
 
@@ -82,6 +87,35 @@ export default function CategoriesScreen() {
         />
       ) : (
         <ScrollView contentContainerStyle={styles.list}>
+          {duplicates.map(([keep, ...copies]) => (
+            <View
+              key={keep!.id}
+              style={[styles.dupe, { backgroundColor: colors.tertiaryContainer }]}
+            >
+              <MaterialCommunityIcons
+                name="content-duplicate"
+                size={20}
+                color={colors.onTertiaryContainer}
+              />
+              <Text
+                variant="bodyMedium"
+                style={[styles.flex, { color: colors.onTertiaryContainer }]}
+              >
+                {`You have ${copies.length + 1} categories named ${keep!.name}, probably from two phones. Merge them to keep one.`}
+              </Text>
+              <Button
+                compact
+                textColor={colors.onTertiaryContainer}
+                onPress={() => {
+                  // Moves every entry and quick item into the oldest, then removes the copies
+                  for (const copy of copies) removeCategoryMovingEntries(copy.id, keep!.id);
+                  showSnackbar({ text: `Merged into ${keep!.name}` });
+                }}
+              >
+                Merge
+              </Button>
+            </View>
+          ))}
           <Text variant="bodySmall" style={[styles.hint, { color: colors.onSurfaceVariant }]}>
             {reordering
               ? 'Move categories up or down. The add screen shows them in this order.'
@@ -229,6 +263,13 @@ function CategoryRow({
 }
 
 const styles = StyleSheet.create({
+  dupe: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radius.card,
+  },
   flex: { flex: 1 },
   switch: { paddingHorizontal: screenPadding, paddingTop: spacing.sm, paddingBottom: spacing.md },
   list: { paddingHorizontal: screenPadding, paddingBottom: 120, gap: spacing.sm },

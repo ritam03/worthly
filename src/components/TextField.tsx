@@ -14,7 +14,7 @@ type Props = Omit<ComponentProps<typeof TextInput>, 'error' | 'mode'> & {
 
 /** Outlined text field with an inline error, used by every form. */
 export const TextField = forwardRef<TextInputInstance, Props>(function TextField(
-  { error, password = false, right, ...props },
+  { error, password = false, right, accessibilityLabel, ...props },
   ref,
 ) {
   const [hidden, setHidden] = useState(true);
@@ -27,6 +27,10 @@ export const TextField = forwardRef<TextInputInstance, Props>(function TextField
         outlineStyle={styles.outline}
         secureTextEntry={password && hidden}
         autoCorrect={false}
+        // Paper draws the label as separate text; name the input itself for screen readers
+        accessibilityLabel={
+          accessibilityLabel ?? (typeof props.label === 'string' ? props.label : undefined)
+        }
         right={
           password ? (
             <TextInput.Icon

@@ -164,3 +164,21 @@ export function quickItemSuggestions(
     (s) => !taken.has(nameKey(s.name)),
   );
 }
+
+/**
+ * Categories of one kind that share a name (ignoring case and spaces), e.g. two "Food" created
+ * offline on two phones (DATA_MODEL §3). Each group lists the one to keep first: the oldest,
+ * so the original stays and the copy merges into it.
+ */
+export function duplicateGroups<T extends { id: string; name: string; createdAt: string }>(
+  categories: T[],
+): T[][] {
+  const byName = new Map<string, T[]>();
+  for (const c of categories) {
+    const key = nameKey(c.name);
+    byName.set(key, [...(byName.get(key) ?? []), c]);
+  }
+  return [...byName.values()]
+    .filter((group) => group.length > 1)
+    .map((group) => [...group].sort((a, b) => a.createdAt.localeCompare(b.createdAt)));
+}

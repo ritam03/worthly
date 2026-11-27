@@ -4,18 +4,21 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Dialog, List, Portal, Text, TextInput } from 'react-native-paper';
+import { Button, Dialog, List, Portal, RadioButton, Text, TextInput } from 'react-native-paper';
 
 import { BrandMark, TAGLINE } from '@/components/BrandMark';
 import { FormMessage } from '@/components/FormMessage';
 import { formatInr } from '@/domain/money';
 import { syncLabel } from '@/domain/syncLabel';
 import { deleteAccount, signOut } from '@/features/auth/authService';
+import { shareExport } from '@/features/settings/exportData';
 import { IncomeDialog } from '@/features/settings/IncomeDialog';
 import { useMonthlyIncome } from '@/features/settings/settingsActions';
 import { getSyncCounts, isOnline, syncNow } from '@/features/sync-status/syncService';
 import { useAuth } from '@/store/auth';
+import { showSnackbar } from '@/store/snackbar';
 import { useSyncStatus } from '@/store/syncStatus';
+import { useThemePreference, type ThemePreference } from '@/store/themePreference';
 import { radius, screenPadding, spacing, useAppTheme, type AppTheme } from '@/theme';
 
 export default function SettingsScreen() {
@@ -31,6 +34,9 @@ export default function SettingsScreen() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [incomeOpen, setIncomeOpen] = useState(false);
   const income = useMonthlyIncome();
+  const themePref = useThemePreference();
+  const [themeOpen, setThemeOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   async function requestSignOut() {
     const { pending, needsAttention } = getSyncCounts();
@@ -83,6 +89,29 @@ export default function SettingsScreen() {
           left={(p) => <List.Icon {...p} icon="cash-plus" />}
           right={(p) => <List.Icon {...p} icon="chevron-right" />}
           onPress={() => setIncomeOpen(true)}
+        />
+      </Card>
+
+      <SectionTitle text="App" />
+      <Card theme={theme} padded={false}>
+        <List.Item
+          title="Theme"
+          description={THEME_LABELS[themePref.preference]}
+          left={(p) => <List.Icon {...p} icon="theme-light-dark" />}
+          right={(p) => <List.Icon {...p} icon="chevron-right" />}
+          onPress={() => setThemeOpen(true)}
+        />
+        <List.Item
+          title="Export data (CSV)"
+          description="Every expense and time entry, for Sheets or Excel"
+          disabled={exporting}
+          left={(p) => <List.Icon {...p} icon="file-export-outline" />}
+          onPress={async () => {
+            setExporting(true);
+            const result = await shareExport();
+            setExporting(false);
+            if (!result.ok) showSnackbar({ text: result.message });
+          }}
         />
       </Card>
 
@@ -186,11 +215,33 @@ export default function SettingsScreen() {
           </Dialog.Actions>
         </Dialog>
         <DeleteAccountDialog visible={deleteOpen} onClose={() => setDeleteOpen(false)} />
+        <Dialog visible={themeOpen} onDismiss={() => setThemeOpen(false)}>
+          <Dialog.Title>Theme</Dialog.Title>
+          <Dialog.Content>
+            <RadioButton.Group
+              value={themePref.preference}
+              onValueChange={(value) => {
+                themePref.setPreference(value as ThemePreference);
+                setThemeOpen(false);
+              }}
+            >
+              {(Object.keys(THEME_LABELS) as ThemePreference[]).map((value) => (
+                <RadioButton.Item key={value} value={value} label={THEME_LABELS[value]} />
+              ))}
+            </RadioButton.Group>
+          </Dialog.Content>
+        </Dialog>
         <IncomeDialog visible={incomeOpen} onClose={() => setIncomeOpen(false)} current={income} />
       </Portal>
     </ScrollView>
   );
 }
+
+const THEME_LABELS: Record<ThemePreference, string> = {
+  system: 'Same as phone',
+  light: 'Light',
+  dark: 'Dark',
+};
 
 /** Deliberate, two-step confirmation: type DELETE (US-A6). */
 function DeleteAccountDialog({ visible, onClose }: { visible: boolean; onClose: () => void }) {

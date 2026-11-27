@@ -1,4 +1,4 @@
-import { syncLabel } from './syncLabel';
+import { syncLabel, syncShortLabel } from './syncLabel';
 
 describe('syncLabel', () => {
   it('describes each state with an icon and words', () => {
@@ -21,5 +21,15 @@ describe('syncLabel', () => {
     ] as const) {
       expect(syncLabel(badge, 1, 1).icon).toBeTruthy();
     }
+  });
+});
+
+describe('syncShortLabel', () => {
+  it('keeps the badge short, with an icon for every state', () => {
+    expect(syncShortLabel('synced', 0, 0)).toEqual({ icon: 'cloud-check-outline', text: 'Synced' });
+    expect(syncShortLabel('pending', 3, 0).text).toBe('3 to sync');
+    expect(syncShortLabel('offline', 2, 0)).toEqual({ icon: 'airplane', text: 'Offline · 2' });
+    expect(syncShortLabel('offline', 0, 0).text).toBe('Offline');
+    expect(syncShortLabel('attention', 0, 1).text).toBe('1 to check');
   });
 });

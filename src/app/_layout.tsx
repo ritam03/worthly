@@ -1,5 +1,5 @@
 import { useFonts } from 'expo-font';
-import { Stack, ThemeProvider } from 'expo-router';
+import { Stack, ThemeProvider, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -9,16 +9,26 @@ import { PaperProvider } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppSnackbar } from '@/components/AppSnackbar';
+import { CrashScreen } from '@/components/CrashScreen';
 import { EmptyState } from '@/components/EmptyState';
 import { useDatabaseMigrations } from '@/db/client';
 import { startAuthListener } from '@/features/auth/authService';
+import { useOnboardingDone } from '@/features/settings/settingsActions';
 import { startSyncService, syncNow } from '@/features/sync-status/syncService';
 import { useAuth } from '@/store/auth';
 import { useSyncStatus } from '@/store/syncStatus';
+import { applyStoredTheme } from '@/store/themePreference';
 import { fontAssets, navDarkTheme, navLightTheme, paperDarkTheme, paperLightTheme } from '@/theme';
 
 // Keep the splash screen up until fonts, the database and the session are ready.
 SplashScreen.preventAutoHideAsync();
+// System, Light or Dark, as chosen in Settings
+applyStoredTheme();
+
+/** A crash in any screen below shows a calm retry screen instead of a raw error. */
+export function ErrorBoundary(props: ErrorBoundaryProps) {
+  return <CrashScreen {...props} />;
+}
 
 export default function RootLayout() {
   const isDark = useColorScheme() === 'dark';
@@ -44,9 +54,12 @@ export default function RootLayout() {
     startAuthListener(() => void syncNow());
   }, [dbReady]);
 
-  if (!ready) return null;
-
   const signedIn = authStatus === 'signed-in';
+  const appReady = signedIn && initialSyncDone;
+  // Hooks run every render: this one reads nothing until the database and the user are ready
+  const onboarded = useOnboardingDone(dbReady && appReady);
+
+  if (!ready) return null;
 
   return (
     <GestureHandlerRootView style={styles.root}>
@@ -59,7 +72,11 @@ export default function RootLayout() {
               // Auth gate: each group only exists while its guard is true; Expo Router
               // redirects automatically when the user signs in or out.
               <Stack screenOptions={{ headerShadowVisible: false }}>
-                <Stack.Protected guard={signedIn && initialSyncDone}>
+                {/* First time on the account: three skippable steps (UX_FLOWS 4.10) */}
+                <Stack.Protected guard={appReady && !onboarded}>
+                  <Stack.Screen name="(onboarding)" options={{ headerShown: false }} />
+                </Stack.Protected>
+                <Stack.Protected guard={appReady && onboarded}>
                   <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                   <Stack.Screen
                     name="add/money"
@@ -79,6 +96,9 @@ export default function RootLayout() {
                   />
                   <Stack.Screen name="settings/categories" options={{ title: 'Categories' }} />
                   <Stack.Screen name="settings/budgets" options={{ title: 'Budgets' }} />
+                </Stack.Protected>
+                {/* The category editor serves both Settings and onboarding step 2 */}
+                <Stack.Protected guard={appReady}>
                   <Stack.Screen name="settings/category/[id]" options={{ title: 'Category' }} />
                 </Stack.Protected>
                 <Stack.Protected guard={signedIn && !initialSyncDone}>

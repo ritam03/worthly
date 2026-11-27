@@ -7,6 +7,7 @@ import { BrandMark } from '@/components/BrandMark';
 import { BudgetBanners } from '@/components/BudgetBanners';
 import { DayRing } from '@/components/DayRing';
 import { EmptyState } from '@/components/EmptyState';
+import { SyncBadge } from '@/components/SyncBadge';
 import { formatDayLabel, greetingFor } from '@/domain/dates';
 import { mergeRecent } from '@/domain/entries';
 import { incomeProgress } from '@/domain/expenses';
@@ -47,7 +48,10 @@ export default function HomeScreen() {
             {greetingFor(now)}
           </Text>
         </View>
-        <BrandMark size={36} />
+        <View style={styles.headerRight}>
+          <SyncBadge />
+          <BrandMark size={36} />
+        </View>
       </View>
 
       {money.hasAny || time.hasAny ? (
@@ -192,6 +196,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.lg,
   },
   headerText: { gap: spacing.xs },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   content: { padding: screenPadding, gap: spacing.md, paddingBottom: 112 },
   tiles: { flexDirection: 'row', gap: spacing.md },
   card: {

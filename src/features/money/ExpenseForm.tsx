@@ -25,6 +25,7 @@ import { formatInr, paiseToInput, parseRupeesToPaise } from '@/domain/money';
 import { addQuickItem } from '@/features/categories/categoryActions';
 import { QuickItemDialog } from '@/features/categories/QuickItemDialog';
 import { useToday } from '@/features/useToday';
+import { hapticSaved, hapticSelect } from '@/lib/haptics';
 import { radius, screenPadding, spacing, useAppTheme } from '@/theme';
 
 import { addExpense, removeExpense, saveExpense, useExpenseFormData } from './expenseActions';
@@ -89,6 +90,7 @@ export function ExpenseForm({ expense, header, deletedElsewhere = false }: Props
   }
 
   function pickQuickItem(item: QuickItem) {
+    hapticSelect();
     setQuickItemId(item.id);
     setNote(item.name);
     if (item.defaultAmountPaise) setAmount(paiseToInput(item.defaultAmountPaise));
@@ -99,6 +101,7 @@ export function ExpenseForm({ expense, header, deletedElsewhere = false }: Props
   function save(): boolean {
     setSubmitted(true);
     if (Object.keys(errors).length > 0 || !category || paise === null) return false;
+    hapticSaved();
 
     if (editing) {
       saveExpense(expense.id, { categoryId: category.id, amountPaise: paise, note, entryDate });

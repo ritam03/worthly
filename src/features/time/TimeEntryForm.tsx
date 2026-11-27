@@ -26,6 +26,7 @@ import { ACTIVITY_MAX, DAY_MINUTES, minutesToFields, timeErrors } from '@/domain
 import { addQuickItem } from '@/features/categories/categoryActions';
 import { QuickItemDialog } from '@/features/categories/QuickItemDialog';
 import { useToday } from '@/features/useToday';
+import { hapticSaved, hapticSelect } from '@/lib/haptics';
 import { radius, screenPadding, spacing, useAppTheme } from '@/theme';
 
 import { addTimeEntry, removeTimeEntry, saveTimeEntry, useTimeFormData } from './timeActions';
@@ -105,6 +106,7 @@ export function TimeEntryForm({ entry, header, deletedElsewhere = false }: Props
   }
 
   function pickQuickItem(item: QuickItem) {
+    hapticSelect();
     setQuickItemId(item.id);
     setActivity(item.name);
     if (item.defaultDurationMinutes) setDuration(minutesToFields(item.defaultDurationMinutes));
@@ -115,6 +117,7 @@ export function TimeEntryForm({ entry, header, deletedElsewhere = false }: Props
   function save(): boolean {
     setSubmitted(true);
     if (Object.keys(errors).length > 0 || !category || total === null) return false;
+    hapticSaved();
 
     if (editing) {
       saveTimeEntry(entry.id, {

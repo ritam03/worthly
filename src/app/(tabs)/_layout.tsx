@@ -1,8 +1,10 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import type { ErrorBoundaryProps } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import type { ComponentProps } from 'react';
 import { StyleSheet } from 'react-native';
 
+import { CrashScreen } from '@/components/CrashScreen';
 import { fontFamily, useAppTheme } from '@/theme';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
@@ -15,6 +17,11 @@ const tabs: { name: string; title: string; icon: IconName; activeIcon: IconName 
   { name: 'insights', title: 'Insights', icon: 'chart-arc', activeIcon: 'chart-donut' },
   { name: 'settings', title: 'Settings', icon: 'cog-outline', activeIcon: 'cog' },
 ];
+
+/** A crash in any screen below shows a calm retry screen instead of a raw error. */
+export function ErrorBoundary(props: ErrorBoundaryProps) {
+  return <CrashScreen {...props} />;
+}
 
 export default function TabLayout() {
   const theme = useAppTheme();

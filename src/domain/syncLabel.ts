@@ -44,3 +44,26 @@ export function syncLabel(
       return { icon: 'cellphone', title: 'Saved on this phone', detail: null };
   }
 }
+
+/** Short words for the compact badge on Home: "Synced", "3 to sync", "Offline"… */
+export function syncShortLabel(
+  badge: SyncBadgeState,
+  pending: number,
+  needsAttention: number,
+): { icon: string; text: string } {
+  const icon = syncLabel(badge, pending, needsAttention).icon;
+  switch (badge) {
+    case 'synced':
+      return { icon, text: 'Synced' };
+    case 'syncing':
+      return { icon, text: 'Syncing' };
+    case 'pending':
+      return { icon, text: `${pending} to sync` };
+    case 'offline':
+      return { icon, text: pending > 0 ? `Offline · ${pending}` : 'Offline' };
+    case 'attention':
+      return { icon, text: `${needsAttention} to check` };
+    case 'local-only':
+      return { icon, text: 'On this phone' };
+  }
+}

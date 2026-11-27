@@ -1,4 +1,5 @@
 import {
+  duplicateGroups,
   categoryNameError,
   cleanName,
   minutesToParts,
@@ -79,5 +80,20 @@ describe('quickItemSuggestions', () => {
       durationMinutes: 45,
     });
     expect(quickItemSuggestions('money', 'Something custom', [])).toEqual([]);
+  });
+});
+
+describe('duplicateGroups', () => {
+  const c = (id: string, name: string, createdAt: string) => ({ id, name, createdAt });
+  it('groups same names ignoring case and spaces, oldest first', () => {
+    const groups = duplicateGroups([
+      c('b', 'food ', '2026-11-20T10:00:00Z'),
+      c('a', 'Food', '2026-11-01T10:00:00Z'),
+      c('r', 'Rent', '2026-11-01T10:00:00Z'),
+    ]);
+    expect(groups.map((g) => g.map((x) => x.id))).toEqual([['a', 'b']]);
+  });
+  it('finds nothing when names are unique', () => {
+    expect(duplicateGroups([c('a', 'Food', '1'), c('b', 'Rent', '2')])).toEqual([]);
   });
 });
