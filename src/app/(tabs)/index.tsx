@@ -1,16 +1,26 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
-import { FAB, Text } from 'react-native-paper';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Button, FAB, ProgressBar, Text } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/BrandMark';
 import { EmptyState } from '@/components/EmptyState';
 import { formatDayLabel, greetingFor } from '@/domain/dates';
-import { radius, screenPadding, spacing, useAppTheme } from '@/theme';
+import { incomeProgress } from '@/domain/expenses';
+import { formatInr } from '@/domain/money';
+import { useHomeMoney } from '@/features/money/expenseActions';
+import { ExpenseRow } from '@/features/money/ExpenseRow';
+import { addRoute, useAddMode } from '@/store/addMode';
+import { amountStyle, radius, screenPadding, spacing, useAppTheme } from '@/theme';
 
 export default function HomeScreen() {
   const { colors } = useAppTheme();
   const now = new Date();
+  const mode = useAddMode((s) => s.mode);
+  const money = useHomeMoney();
+  const progress = incomeProgress(money.monthPaise, money.incomePaise);
+  // "+" opens the tab used last (PROGRESS open question 4)
+  const openAdd = () => router.push(addRoute(mode));
 
   return (
     <SafeAreaView
@@ -29,13 +39,102 @@ export default function HomeScreen() {
         <BrandMark size={36} />
       </View>
 
-      <EmptyState
-        icon="sprout-outline"
-        title="Your story starts here"
-        message="Log your first expense or hour. Worthly turns every entry into a clear picture of where your money and time go."
-        actionLabel="Add your first entry"
-        onAction={() => router.push('/add/money')}
-      />
+      {money.hasAny ? (
+        <ScrollView contentContainerStyle={styles.content}>
+          <View style={styles.tiles}>
+            <View
+              style={[
+                styles.card,
+                styles.tile,
+                { backgroundColor: colors.surface, borderColor: colors.outlineVariant },
+              ]}
+            >
+              <Text variant="labelLarge" style={{ color: colors.onSurfaceVariant }}>
+                Spent today
+              </Text>
+              <Text variant="headlineSmall" style={amountStyle}>
+                {formatInr(money.todayPaise)}
+              </Text>
+            </View>
+            <View
+              style={[
+                styles.card,
+                styles.tile,
+                { backgroundColor: colors.surface, borderColor: colors.outlineVariant },
+              ]}
+            >
+              <Text variant="labelLarge" style={{ color: colors.onSurfaceVariant }}>
+                This month
+              </Text>
+              <Text variant="headlineSmall" style={amountStyle}>
+                {formatInr(money.monthPaise)}
+              </Text>
+            </View>
+          </View>
+
+          {progress ? (
+            <View
+              style={[
+                styles.card,
+                { backgroundColor: colors.surface, borderColor: colors.outlineVariant },
+              ]}
+            >
+              <View style={styles.between}>
+                <Text variant="titleSmall">
+                  {`${formatInr(money.monthPaise)} of ${formatInr(money.incomePaise ?? 0)}`}
+                </Text>
+                <Text variant="titleSmall" style={{ color: colors.onSurfaceVariant }}>
+                  {`${progress.percent}%`}
+                </Text>
+              </View>
+              <ProgressBar
+                progress={progress.fraction}
+                color={progress.leftPaise < 0 ? colors.error : colors.primary}
+                style={[styles.bar, { backgroundColor: colors.surfaceVariant }]}
+                accessibilityLabel={`${progress.percent}% of monthly income spent`}
+              />
+              <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
+                {progress.leftPaise >= 0
+                  ? `${formatInr(progress.leftPaise)} left of your income this month`
+                  : `${formatInr(-progress.leftPaise)} more than your monthly income`}
+              </Text>
+            </View>
+          ) : null}
+
+          <View style={[styles.between, styles.recentTitle]}>
+            <Text variant="titleMedium">Recent</Text>
+            <Button compact onPress={() => router.navigate('/money')}>
+              See all
+            </Button>
+          </View>
+          <View
+            style={[
+              styles.card,
+              styles.recentCard,
+              { backgroundColor: colors.background, borderColor: colors.outlineVariant },
+            ]}
+          >
+            {money.recent.map((expense) => (
+              <ExpenseRow
+                key={expense.id}
+                expense={expense}
+                category={money.categories.get(expense.categoryId)}
+                onPress={() =>
+                  router.push({ pathname: '/expense/[id]', params: { id: expense.id } })
+                }
+              />
+            ))}
+          </View>
+        </ScrollView>
+      ) : (
+        <EmptyState
+          icon="sprout-outline"
+          title="Your story starts here"
+          message="Log your first expense or hour. Worthly turns every entry into a clear picture of where your money and time go."
+          actionLabel="Add your first entry"
+          onAction={openAdd}
+        />
+      )}
 
       <FAB
         icon="plus"
@@ -43,7 +142,7 @@ export default function HomeScreen() {
         style={[styles.fab, { backgroundColor: colors.primary }]}
         color={colors.onPrimary}
         accessibilityLabel="Add entry"
-        onPress={() => router.push('/add/money')}
+        onPress={openAdd}
       />
     </SafeAreaView>
   );
@@ -59,6 +158,19 @@ const styles = StyleSheet.create({
     paddingTop: spacing.lg,
   },
   headerText: { gap: spacing.xs },
+  content: { padding: screenPadding, gap: spacing.md, paddingBottom: 112 },
+  tiles: { flexDirection: 'row', gap: spacing.md },
+  card: {
+    borderRadius: radius.card + 4,
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: spacing.lg,
+    gap: spacing.sm,
+  },
+  tile: { flex: 1, gap: spacing.xs },
+  between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  bar: { height: 8, borderRadius: 4 },
+  recentTitle: { marginTop: spacing.sm },
+  recentCard: { padding: 0, paddingVertical: spacing.xs, overflow: 'hidden', gap: 0 },
   fab: {
     position: 'absolute',
     right: spacing.lg,

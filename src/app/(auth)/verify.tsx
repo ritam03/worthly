@@ -77,9 +77,26 @@ export default function VerifyScreen() {
         />
       </View>
       <Text variant="bodySmall" style={[styles.note, { color: colors.onSurfaceVariant }]}>
-        No email after a minute? Check spam or promotions. If this email already has an account,
-        sign in instead.
+        No email after a minute? Check spam or promotions. If this email already has an account, no
+        code is sent: sign in instead.
       </Text>
+      {/* An earlier Google sign-in creates the account without a password, so sign-up sends
+          nothing (no account enumeration). Point those users to the two ways in. */}
+      <Text variant="bodySmall" style={[styles.note, { color: colors.onSurfaceVariant }]}>
+        Used Google with this email before? Sign in with Google, or reset your password to add one.
+      </Text>
+      <View style={styles.links}>
+        <PrimaryButton variant="text" compact onPress={() => router.replace('/sign-in')}>
+          Sign in
+        </PrimaryButton>
+        <PrimaryButton
+          variant="text"
+          compact
+          onPress={() => router.replace({ pathname: '/forgot-password', params: { email } })}
+        >
+          Reset password
+        </PrimaryButton>
+      </View>
     </AuthScreen>
   );
 }
@@ -87,4 +104,5 @@ export default function VerifyScreen() {
 const styles = StyleSheet.create({
   row: { alignItems: 'center', marginTop: -spacing.sm },
   note: { textAlign: 'center' },
+  links: { flexDirection: 'row', justifyContent: 'center', gap: spacing.sm },
 });

@@ -1,11 +1,15 @@
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AddModeSwitch } from '@/components/AddModeSwitch';
 import { EmptyState } from '@/components/EmptyState';
+import { useAddMode } from '@/store/addMode';
 import { screenPadding, useAppTheme } from '@/theme';
 
 export default function AddTimeScreen() {
   const theme = useAppTheme();
+  const setMode = useAddMode((s) => s.setMode);
+  useEffect(() => setMode('time'), [setMode]);
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <View style={styles.switch}>

@@ -1,27 +1,26 @@
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AddModeSwitch } from '@/components/AddModeSwitch';
-import { EmptyState } from '@/components/EmptyState';
-import { screenPadding, useAppTheme } from '@/theme';
+import { ExpenseForm } from '@/features/money/ExpenseForm';
+import { useAddMode } from '@/store/addMode';
 
+/** Add sheet, Money tab (UX_FLOWS 4.2). */
 export default function AddMoneyScreen() {
-  const theme = useAppTheme();
+  const setMode = useAddMode((s) => s.setMode);
+  useEffect(() => setMode('money'), [setMode]);
+
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <View style={styles.switch}>
-        <AddModeSwitch value="money" />
-      </View>
-      <EmptyState
-        tone="money"
-        icon="cash-fast"
-        title="Three taps to log a spend"
-        message="Pick a category, tap a quick item like Chai ₹15, and save. The full form arrives in the next update."
-      />
-    </View>
+    <ExpenseForm
+      header={
+        <View style={styles.switch}>
+          <AddModeSwitch value="money" />
+        </View>
+      }
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  switch: { padding: screenPadding },
+  switch: { marginBottom: 4 },
 });

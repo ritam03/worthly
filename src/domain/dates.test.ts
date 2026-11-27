@@ -1,9 +1,14 @@
 import {
   formatDayLabel,
   greetingFor,
+  monthGrid,
+  monthTitle,
   monthRange,
   parseDateString,
   previousPeriod,
+  relativeDayLabel,
+  shiftDate,
+  shiftMonth,
   toDateString,
   weekRange,
 } from './dates';
@@ -144,5 +149,51 @@ describe('formatDayLabel', () => {
   it('formats as weekday, day and short month', () => {
     expect(formatDayLabel(new Date(2026, 10, 27))).toBe('Fri, 27 Nov');
     expect(formatDayLabel(new Date(2026, 0, 5))).toBe('Mon, 5 Jan');
+  });
+});
+
+describe('shiftDate', () => {
+  it('moves across month and year ends', () => {
+    expect(shiftDate('2026-11-30', 1)).toBe('2026-12-01');
+    expect(shiftDate('2026-01-01', -1)).toBe('2025-12-31');
+  });
+});
+
+describe('relativeDayLabel', () => {
+  const today = '2026-11-27';
+  it('says Today and Yesterday', () => {
+    expect(relativeDayLabel('2026-11-27', today)).toBe('Today');
+    expect(relativeDayLabel('2026-11-26', today)).toBe('Yesterday');
+  });
+  it('uses the short day label within the year, and adds the year otherwise', () => {
+    expect(relativeDayLabel('2026-11-18', today)).toBe('Wed, 18 Nov');
+    expect(relativeDayLabel('2025-11-18', today)).toBe('Tue, 18 Nov 2025');
+  });
+  it('treats 31 Dec as Yesterday on 1 Jan', () => {
+    expect(relativeDayLabel('2025-12-31', '2026-01-01')).toBe('Yesterday');
+  });
+});
+
+describe('monthTitle and shiftMonth', () => {
+  it('names the month', () => {
+    expect(monthTitle('2026-11-27')).toBe('November 2026');
+  });
+  it('gives the first day of a nearby month, even from the 31st', () => {
+    expect(shiftMonth('2026-01-31', 1)).toBe('2026-02-01');
+    expect(shiftMonth('2026-01-15', -1)).toBe('2025-12-01');
+  });
+});
+
+describe('monthGrid (Monday first)', () => {
+  it('lays out November 2026, which starts on a Sunday', () => {
+    const weeks = monthGrid('2026-11-10');
+    expect(weeks[0]).toEqual([null, null, null, null, null, null, '2026-11-01']);
+    expect(weeks[1]![0]).toBe('2026-11-02'); // a Monday
+    expect(weeks.flat().filter(Boolean)).toHaveLength(30);
+    expect(weeks.every((w) => w.length === 7)).toBe(true);
+    expect(weeks.at(-1)).toEqual(['2026-11-30', null, null, null, null, null, null]);
+  });
+  it('has no leading blanks for a month starting on Monday (June 2026)', () => {
+    expect(monthGrid('2026-06-01')[0]![0]).toBe('2026-06-01');
   });
 });

@@ -8,8 +8,11 @@ import { Button, Dialog, List, Portal, Text, TextInput } from 'react-native-pape
 
 import { BrandMark, TAGLINE } from '@/components/BrandMark';
 import { FormMessage } from '@/components/FormMessage';
+import { formatInr } from '@/domain/money';
 import { syncLabel } from '@/domain/syncLabel';
 import { deleteAccount, signOut } from '@/features/auth/authService';
+import { IncomeDialog } from '@/features/settings/IncomeDialog';
+import { useMonthlyIncome } from '@/features/settings/settingsActions';
 import { getSyncCounts, isOnline, syncNow } from '@/features/sync-status/syncService';
 import { useAuth } from '@/store/auth';
 import { useSyncStatus } from '@/store/syncStatus';
@@ -26,6 +29,8 @@ export default function SettingsScreen() {
   const [syncing, setSyncing] = useState(false);
   const [signOutPending, setSignOutPending] = useState<number | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [incomeOpen, setIncomeOpen] = useState(false);
+  const income = useMonthlyIncome();
 
   async function requestSignOut() {
     const { pending, needsAttention } = getSyncCounts();
@@ -64,6 +69,13 @@ export default function SettingsScreen() {
           left={(p) => <List.Icon {...p} icon="shape-outline" />}
           right={(p) => <List.Icon {...p} icon="chevron-right" />}
           onPress={() => router.push('/settings/categories')}
+        />
+        <List.Item
+          title="Monthly income"
+          description={income ? `${formatInr(income)} a month` : 'Not set · see how much you save'}
+          left={(p) => <List.Icon {...p} icon="cash-plus" />}
+          right={(p) => <List.Icon {...p} icon="chevron-right" />}
+          onPress={() => setIncomeOpen(true)}
         />
       </Card>
 
@@ -167,6 +179,7 @@ export default function SettingsScreen() {
           </Dialog.Actions>
         </Dialog>
         <DeleteAccountDialog visible={deleteOpen} onClose={() => setDeleteOpen(false)} />
+        <IncomeDialog visible={incomeOpen} onClose={() => setIncomeOpen(false)} current={income} />
       </Portal>
     </ScrollView>
   );

@@ -69,6 +69,32 @@ export function parseRupeesToPaise(input: string): number | null {
   return paise;
 }
 
+/** Most rupee digits an amount can have (₹99,99,999). */
+const MAX_RUPEE_DIGITS = 7;
+
+/**
+ * Cleans and groups what the user is typing into the amount field (UX_FLOWS AmountInput):
+ * digits and one dot only, at most 2 decimals and 7 rupee digits, leading zeros dropped,
+ * Indian grouping. "123456" → "1,23,456", "." → "0.", "12.345" → "12.34", "007" → "7".
+ * The result always parses with parseRupeesToPaise (or is empty / zero).
+ */
+export function formatAmountInput(input: string): string {
+  const cleaned = input.replace(/[^\d.]/g, '');
+  const dot = cleaned.indexOf('.');
+  const rawInt = dot === -1 ? cleaned : cleaned.slice(0, dot);
+  const rawFrac = dot === -1 ? '' : cleaned.slice(dot + 1).replace(/\./g, '');
+
+  let intPart = rawInt.replace(/^0+(?=\d)/, '').slice(0, MAX_RUPEE_DIGITS);
+  if (dot !== -1 && intPart === '') intPart = '0';
+  const grouped = groupIndian(intPart);
+  return dot === -1 ? grouped : `${grouped}.${rawFrac.slice(0, 2)}`;
+}
+
+/** Paise as plain editable text for the amount field: 12345600 → "1,23,456", 18050 → "180.50". */
+export function paiseToInput(paise: number): string {
+  return formatInr(paise).replace(/^₹/, '');
+}
+
 /** Formats minutes as a duration: 150 → "2h 30m", 45 → "45m", 120 → "2h", 0 → "0m". */
 export function formatDuration(minutes: number): string {
   assertInteger(minutes, 'minutes');

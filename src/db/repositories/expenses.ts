@@ -1,4 +1,4 @@
-import { and, between, desc, eq, isNull } from 'drizzle-orm';
+import { and, between, count, desc, eq, gte, isNull, sum } from 'drizzle-orm';
 
 import type { DateRange } from '@/domain/dates';
 import { newId } from '@/lib/uuid';
@@ -19,14 +19,69 @@ export type ExpensePatch = Partial<
   Pick<Expense, 'categoryId' | 'amountPaise' | 'note' | 'entryDate'>
 >;
 
-/** Expenses in a date range (inclusive), newest day first, then newest entry first. */
-export function listExpenses(db: AppDb, range: DateRange): Expense[] {
+export type ExpenseFilter = { categoryId?: string | null };
+
+/**
+ * Expenses in a date range (inclusive; null = all time), optionally in one category. Newest day
+ * first, then newest entry first.
+ */
+export function listExpenses(
+  db: AppDb,
+  range: DateRange | null,
+  { categoryId }: ExpenseFilter = {},
+): Expense[] {
   return db
     .select()
     .from(expenses)
-    .where(and(isNull(expenses.deletedAt), between(expenses.entryDate, range.start, range.end)))
+    .where(
+      and(
+        isNull(expenses.deletedAt),
+        range ? between(expenses.entryDate, range.start, range.end) : undefined,
+        categoryId ? eq(expenses.categoryId, categoryId) : undefined,
+      ),
+    )
     .orderBy(desc(expenses.entryDate), desc(expenses.createdAt))
     .all();
+}
+
+/** The newest expenses, for Home's "Recent". */
+export function recentExpenses(db: AppDb, limit: number): Expense[] {
+  return db
+    .select()
+    .from(expenses)
+    .where(isNull(expenses.deletedAt))
+    .orderBy(desc(expenses.entryDate), desc(expenses.createdAt))
+    .limit(limit)
+    .all();
+}
+
+/** Total paise spent in a date range (inclusive). */
+export function totalExpenses(db: AppDb, range: DateRange): number {
+  const row = db
+    .select({ total: sum(expenses.amountPaise) })
+    .from(expenses)
+    .where(and(isNull(expenses.deletedAt), between(expenses.entryDate, range.start, range.end)))
+    .get();
+  // SQLite SUM of integers is an integer; Drizzle hands it back as a string or null
+  return Number(row?.total ?? 0);
+}
+
+/** How many expenses each category has on or after `since` ('YYYY-MM-DD'): "most used first". */
+export function expenseCountsByCategory(db: AppDb, since: string): Map<string, number> {
+  const rows = db
+    .select({ categoryId: expenses.categoryId, n: count() })
+    .from(expenses)
+    .where(and(isNull(expenses.deletedAt), gte(expenses.entryDate, since)))
+    .groupBy(expenses.categoryId)
+    .all();
+  return new Map(rows.map((r) => [r.categoryId, r.n]));
+}
+
+/** True once the user has logged any expense (Home switches from its first-run state). */
+export function hasExpenses(db: AppDb): boolean {
+  return (
+    (db.select({ n: count() }).from(expenses).where(isNull(expenses.deletedAt)).get()?.n ?? 0) > 0
+  );
 }
 
 export function getExpense(db: AppDb, id: string): Expense | undefined {
@@ -45,7 +100,11 @@ export function createExpense(db: AppDb, input: NewExpense): Expense {
 
 export function updateExpense(db: AppDb, id: string, patch: ExpensePatch): void {
   db.update(expenses)
-    .set({ ...patch, ...touched() })
+    .set({
+      ...patch,
+      ...(patch.note === undefined ? {} : { note: patch.note?.trim() || null }),
+      ...touched(),
+    })
     .where(eq(expenses.id, id))
     .run();
   notifyLocalWrite();

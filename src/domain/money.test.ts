@@ -1,4 +1,11 @@
-import { formatDuration, formatInr, MAX_AMOUNT_PAISE, parseRupeesToPaise } from './money';
+import {
+  formatAmountInput,
+  formatDuration,
+  formatInr,
+  MAX_AMOUNT_PAISE,
+  paiseToInput,
+  parseRupeesToPaise,
+} from './money';
 
 describe('formatInr', () => {
   it.each([
@@ -91,5 +98,41 @@ describe('formatDuration', () => {
   it('rejects negative and non-integer minutes', () => {
     expect(() => formatDuration(-1)).toThrow(RangeError);
     expect(() => formatDuration(1.5)).toThrow(RangeError);
+  });
+});
+
+describe('formatAmountInput (as the user types)', () => {
+  it.each([
+    ['', ''],
+    ['1', '1'],
+    ['1234', '1,234'],
+    ['123456', '1,23,456'],
+    ['1,23,4567', '12,34,567'],
+    ['.', '0.'],
+    ['0', '0'],
+    ['00', '0'],
+    ['007', '7'],
+    ['12.', '12.'],
+    ['12.5', '12.5'],
+    ['12.345', '12.34'],
+    ['1.2.3', '1.23'],
+    ['₹ 99abc', '99'],
+    ['123456789', '12,34,567'],
+  ])('%j → %j', (typed, shown) => {
+    expect(formatAmountInput(typed)).toBe(shown);
+  });
+
+  it('always produces text that parses (or is empty or zero)', () => {
+    for (const typed of ['5', '1234.5', '99,99,999.99', '.5']) {
+      expect(parseRupeesToPaise(formatAmountInput(typed))).not.toBeNull();
+    }
+  });
+});
+
+describe('paiseToInput', () => {
+  it('formats paise as editable text without the ₹ sign', () => {
+    expect(paiseToInput(12345600)).toBe('1,23,456');
+    expect(paiseToInput(18050)).toBe('180.50');
+    expect(parseRupeesToPaise(paiseToInput(18050))).toBe(18050);
   });
 });

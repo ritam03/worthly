@@ -101,3 +101,48 @@ export function greetingFor(date: Date): 'Good morning' | 'Good afternoon' | 'Go
 export function formatDayLabel(date: Date): string {
   return format(date, 'EEE, d MMM');
 }
+
+/** The date string `days` days after (or before, if negative) `dateString`. */
+export function shiftDate(dateString: string, days: number): string {
+  return toDateString(addDays(parseDateString(dateString), days));
+}
+
+/**
+ * Day label for an entry date relative to `today`: "Today", "Yesterday", "Wed, 18 Nov", or
+ * "Wed, 18 Nov 2025" when the year differs (UX_FLOWS principle 7).
+ */
+export function relativeDayLabel(dateString: string, today: string): string {
+  if (dateString === today) return 'Today';
+  if (dateString === shiftDate(today, -1)) return 'Yesterday';
+  const date = parseDateString(dateString);
+  return date.getFullYear() === parseDateString(today).getFullYear()
+    ? formatDayLabel(date)
+    : format(date, 'EEE, d MMM yyyy');
+}
+
+/** "November 2026" for the month containing the date. */
+export function monthTitle(dateString: string): string {
+  return format(parseDateString(dateString), 'MMMM yyyy');
+}
+
+/** First day of the month `months` away from the month containing the date. */
+export function shiftMonth(dateString: string, months: number): string {
+  const start = startOfMonth(parseDateString(dateString));
+  return toDateString(subMonths(start, -months));
+}
+
+/**
+ * Calendar weeks for the month containing the date, Monday first (PRD D4). Each week has 7 cells;
+ * cells outside the month are null. Used by the date picker.
+ */
+export function monthGrid(dateString: string): (string | null)[][] {
+  const first = startOfMonth(parseDateString(dateString));
+  const daysInMonth = endOfMonth(first).getDate();
+  const leading = (first.getDay() + 6) % 7; // Monday = 0
+  const cells: (string | null)[] = Array.from({ length: leading }, () => null);
+  for (let day = 0; day < daysInMonth; day++) cells.push(toDateString(addDays(first, day)));
+  while (cells.length % 7 !== 0) cells.push(null);
+  const weeks: (string | null)[][] = [];
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+  return weeks;
+}

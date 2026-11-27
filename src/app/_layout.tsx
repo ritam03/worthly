@@ -3,10 +3,12 @@ import { Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
+import { StyleSheet, useColorScheme } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PaperProvider } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AppSnackbar } from '@/components/AppSnackbar';
 import { EmptyState } from '@/components/EmptyState';
 import { useDatabaseMigrations } from '@/db/client';
 import { startAuthListener } from '@/features/auth/authService';
@@ -47,47 +49,59 @@ export default function RootLayout() {
   const signedIn = authStatus === 'signed-in';
 
   return (
-    <SafeAreaProvider>
-      <PaperProvider theme={isDark ? paperDarkTheme : paperLightTheme}>
-        <ThemeProvider value={isDark ? navDarkTheme : navLightTheme}>
-          {/* 'auto' picks dark icons on a light theme and light icons on a dark theme */}
-          <StatusBar style="auto" />
-          {dbReady ? (
-            // Auth gate: each group only exists while its guard is true; Expo Router
-            // redirects automatically when the user signs in or out.
-            <Stack screenOptions={{ headerShadowVisible: false }}>
-              <Stack.Protected guard={signedIn && initialSyncDone}>
-                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                <Stack.Screen
-                  name="add/money"
-                  options={{ presentation: 'modal', title: 'New entry' }}
-                />
-                <Stack.Screen
-                  name="add/time"
-                  options={{ presentation: 'modal', title: 'New entry' }}
-                />
-                <Stack.Screen name="settings/categories" options={{ title: 'Categories' }} />
-                <Stack.Screen name="settings/category/[id]" options={{ title: 'Category' }} />
-              </Stack.Protected>
-              <Stack.Protected guard={signedIn && !initialSyncDone}>
-                <Stack.Screen name="setup" options={{ headerShown: false }} />
-              </Stack.Protected>
-              <Stack.Protected guard={!signedIn}>
-                <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-              </Stack.Protected>
-              {/* Google sign-in redirect target: reachable in every state */}
-              <Stack.Screen name="auth-callback" options={{ headerShown: false }} />
-            </Stack>
-          ) : (
-            <EmptyState
-              tone="brand"
-              icon="database-alert-outline"
-              title="We couldn't open your data"
-              message="Your entries are safe on this phone. Please close Worthly and open it again. If this keeps happening, reinstalling the latest version will fix it."
-            />
-          )}
-        </ThemeProvider>
-      </PaperProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <SafeAreaProvider>
+        <PaperProvider theme={isDark ? paperDarkTheme : paperLightTheme}>
+          <ThemeProvider value={isDark ? navDarkTheme : navLightTheme}>
+            {/* 'auto' picks dark icons on a light theme and light icons on a dark theme */}
+            <StatusBar style="auto" />
+            {dbReady ? (
+              // Auth gate: each group only exists while its guard is true; Expo Router
+              // redirects automatically when the user signs in or out.
+              <Stack screenOptions={{ headerShadowVisible: false }}>
+                <Stack.Protected guard={signedIn && initialSyncDone}>
+                  <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                  <Stack.Screen
+                    name="add/money"
+                    options={{ presentation: 'modal', title: 'New entry' }}
+                  />
+                  <Stack.Screen
+                    name="add/time"
+                    options={{ presentation: 'modal', title: 'New entry' }}
+                  />
+                  <Stack.Screen
+                    name="expense/[id]"
+                    options={{ presentation: 'modal', title: 'Edit expense' }}
+                  />
+                  <Stack.Screen name="settings/categories" options={{ title: 'Categories' }} />
+                  <Stack.Screen name="settings/category/[id]" options={{ title: 'Category' }} />
+                </Stack.Protected>
+                <Stack.Protected guard={signedIn && !initialSyncDone}>
+                  <Stack.Screen name="setup" options={{ headerShown: false }} />
+                </Stack.Protected>
+                <Stack.Protected guard={!signedIn}>
+                  <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+                </Stack.Protected>
+                {/* Google sign-in redirect target: reachable in every state */}
+                <Stack.Screen name="auth-callback" options={{ headerShown: false }} />
+              </Stack>
+            ) : (
+              <EmptyState
+                tone="brand"
+                icon="database-alert-outline"
+                title="We couldn't open your data"
+                message="Your entries are safe on this phone. Please close Worthly and open it again. If this keeps happening, reinstalling the latest version will fix it."
+              />
+            )}
+            {/* App-wide "Saved ₹120 · Food" / Undo, above every screen */}
+            <AppSnackbar />
+          </ThemeProvider>
+        </PaperProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+});
