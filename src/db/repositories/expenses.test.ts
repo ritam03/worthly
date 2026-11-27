@@ -5,12 +5,14 @@ import {
   createExpense,
   deleteExpense,
   expenseCountsByCategory,
+  expenseTotalsByDay,
   getExpense,
   hasExpenses,
   listExpenses,
   recentExpenses,
   restoreExpense,
   spentByCategory,
+  topExpenses,
   totalExpenses,
   updateExpense,
 } from './expenses';
@@ -79,6 +81,20 @@ describe('summaries', () => {
     const spent = spentByCategory(db, NOV);
     expect(spent.get(food)).toBe(13500);
     expect(spent.get(travel)).toBe(3000);
+  });
+
+  it('totals per day and finds the biggest expenses for insights', () => {
+    spend(food, 1500, '2026-11-02');
+    spend(travel, 3000, '2026-11-02');
+    spend(food, 50000, '2026-11-10');
+    spend(food, 999999, '2026-12-01');
+    expect([...expenseTotalsByDay(db, NOV)]).toEqual(
+      expect.arrayContaining([
+        ['2026-11-02', 4500],
+        ['2026-11-10', 50000],
+      ]),
+    );
+    expect(topExpenses(db, NOV, 2).map((e) => e.amountPaise)).toEqual([50000, 3000]);
   });
 
   it('counts recent use per category', () => {

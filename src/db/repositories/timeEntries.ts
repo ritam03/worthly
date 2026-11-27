@@ -145,3 +145,42 @@ export function restoreTimeEntry(db: AppDb, id: string): void {
     .run();
   notifyLocalWrite();
 }
+
+/** Minutes per category in a date range (inclusive), for the hours donut. */
+export function minutesByCategory(db: AppDb, range: DateRange): Map<string, number> {
+  const rows = db
+    .select({ categoryId: timeEntries.categoryId, total: sum(timeEntries.durationMinutes) })
+    .from(timeEntries)
+    .where(
+      and(isNull(timeEntries.deletedAt), between(timeEntries.entryDate, range.start, range.end)),
+    )
+    .groupBy(timeEntries.categoryId)
+    .all();
+  return new Map(rows.map((r) => [r.categoryId, Number(r.total ?? 0)]));
+}
+
+/** Minutes per day per category in a range, for the stacked bars. */
+export function minutesByDayAndCategory(
+  db: AppDb,
+  range: DateRange,
+): Map<string, Map<string, number>> {
+  const rows = db
+    .select({
+      day: timeEntries.entryDate,
+      categoryId: timeEntries.categoryId,
+      total: sum(timeEntries.durationMinutes),
+    })
+    .from(timeEntries)
+    .where(
+      and(isNull(timeEntries.deletedAt), between(timeEntries.entryDate, range.start, range.end)),
+    )
+    .groupBy(timeEntries.entryDate, timeEntries.categoryId)
+    .all();
+  const byCategory = new Map<string, Map<string, number>>();
+  for (const r of rows) {
+    const days = byCategory.get(r.categoryId) ?? new Map<string, number>();
+    days.set(r.day, Number(r.total ?? 0));
+    byCategory.set(r.categoryId, days);
+  }
+  return byCategory;
+}

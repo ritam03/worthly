@@ -29,7 +29,8 @@ export type BudgetRow = {
   pace: string | null;
 };
 
-function readOverview(today: string) {
+/** This month's budget rows and banners (plain read, for other features' live reads). */
+export function readOverview(today: string) {
   const month = monthRange(today);
   const budgets = new Map(listBudgets(db).map((b) => [b.categoryId, b.amountPaise]));
   const spent = spentByCategory(db, month);

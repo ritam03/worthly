@@ -15,6 +15,9 @@ module.exports = {
   setupFiles: ['<rootDir>/jest.setup.js'],
   moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
   testPathIgnorePatterns: ['/node_modules/', '/.expo/'],
+  // Screen tests render real screens on a real database; the first one in a cold run (and on CI
+  // runners) can pass Jest's 5 s default while files are still being compiled.
+  testTimeout: 15000,
   transform: {
     ...expoPreset.transform,
     [JS]: [

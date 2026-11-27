@@ -1,4 +1,5 @@
 import {
+  compactInr,
   formatAmountInput,
   formatDuration,
   formatInr,
@@ -135,4 +136,17 @@ describe('paiseToInput', () => {
     expect(paiseToInput(18050)).toBe('180.50');
     expect(parseRupeesToPaise(paiseToInput(18050))).toBe(18050);
   });
+});
+
+describe('compactInr (chart axes)', () => {
+  it.each([
+    [0, '₹0'],
+    [85000, '₹850'],
+    [150000, '₹1.5k'],
+    [1200000, '₹12k'],
+    [12000000, '₹1.2L'],
+    [250000000, '₹25L'],
+    [3000000000, '₹3Cr'],
+    [-150000, '-₹1.5k'],
+  ])('%i paise → %s', (paise, text) => expect(compactInr(paise)).toBe(text));
 });

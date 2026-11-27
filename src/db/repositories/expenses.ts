@@ -137,3 +137,25 @@ export function spentByCategory(db: AppDb, range: DateRange): Map<string, number
     .all();
   return new Map(rows.map((r) => [r.categoryId, Number(r.total ?? 0)]));
 }
+
+/** Paise spent per day in a date range (inclusive), for "spend over time". */
+export function expenseTotalsByDay(db: AppDb, range: DateRange): Map<string, number> {
+  const rows = db
+    .select({ day: expenses.entryDate, total: sum(expenses.amountPaise) })
+    .from(expenses)
+    .where(and(isNull(expenses.deletedAt), between(expenses.entryDate, range.start, range.end)))
+    .groupBy(expenses.entryDate)
+    .all();
+  return new Map(rows.map((r) => [r.day, Number(r.total ?? 0)]));
+}
+
+/** The largest expenses in a range (newest first among equal amounts): "Top 5 expenses". */
+export function topExpenses(db: AppDb, range: DateRange, limit: number): Expense[] {
+  return db
+    .select()
+    .from(expenses)
+    .where(and(isNull(expenses.deletedAt), between(expenses.entryDate, range.start, range.end)))
+    .orderBy(desc(expenses.amountPaise), desc(expenses.entryDate), desc(expenses.createdAt))
+    .limit(limit)
+    .all();
+}

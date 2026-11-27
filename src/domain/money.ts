@@ -105,3 +105,21 @@ export function formatDuration(minutes: number): string {
   if (mins === 0) return `${hours}h`;
   return `${hours}h ${mins}m`;
 }
+
+/**
+ * Short Indian amount for chart axes: ₹850, ₹1.5k, ₹12k, ₹1.2L, ₹3Cr (whole rupees, rounded).
+ * Lists and totals always use formatInr; this is only where space is tight.
+ */
+export function compactInr(paise: number): string {
+  const rupees = Math.round(paise / 100);
+  const sign = rupees < 0 ? '-' : '';
+  const abs = Math.abs(rupees);
+  const short = (value: number, unit: string) => {
+    const text = value < 10 ? value.toFixed(1).replace(/\.0$/, '') : String(Math.round(value));
+    return `${sign}₹${text}${unit}`;
+  };
+  if (abs < 1000) return `${sign}₹${abs}`;
+  if (abs < 100000) return short(abs / 1000, 'k');
+  if (abs < 10000000) return short(abs / 100000, 'L');
+  return short(abs / 10000000, 'Cr');
+}

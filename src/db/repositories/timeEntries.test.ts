@@ -7,7 +7,9 @@ import {
   getTimeEntry,
   hasTimeEntries,
   listTimeEntries,
+  minutesByCategory,
   minutesByDay,
+  minutesByDayAndCategory,
   recentTimeEntries,
   restoreTimeEntry,
   timeCountsByCategory,
@@ -74,6 +76,21 @@ describe('summaries', () => {
     expect(timeCountsByCategory(db, '2026-10-01').has(sleep)).toBe(false);
     expect(hasTimeEntries(db)).toBe(true);
     expect(recentTimeEntries(db, 1)[0]!.entryDate).toBe('2026-11-21');
+  });
+});
+
+describe('insight queries', () => {
+  it('totals minutes per category and per day per category', () => {
+    log(sleep, 450, '2026-11-27');
+    log(sleep, 420, '2026-11-28');
+    log(office, 60, '2026-11-28');
+    log(office, 30, '2026-11-28');
+    log(office, 999, '2026-12-01');
+    expect(minutesByCategory(db, NOV).get(office)).toBe(90);
+    const grid = minutesByDayAndCategory(db, NOV);
+    expect(grid.get(sleep)?.get('2026-11-27')).toBe(450);
+    expect(grid.get(office)?.get('2026-11-28')).toBe(90);
+    expect(grid.get(office)?.has('2026-12-01')).toBe(false);
   });
 });
 
