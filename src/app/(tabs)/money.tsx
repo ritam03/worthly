@@ -3,11 +3,13 @@ import { useState } from 'react';
 import { SectionList, StyleSheet, View } from 'react-native';
 import { FAB, Text } from 'react-native-paper';
 
+import { BudgetBanners } from '@/components/BudgetBanners';
 import { EmptyState } from '@/components/EmptyState';
 import { EntryFilters, rangeLabel, type RangeChoice } from '@/components/EntryFilters';
 import { relativeDayLabel } from '@/domain/dates';
 import { presetRange } from '@/domain/entries';
 import { formatInr } from '@/domain/money';
+import { useBudgetBanners } from '@/features/budgets/budgetActions';
 import { removeExpense, useExpenseList, useMoneyCategories } from '@/features/money/expenseActions';
 import { ExpenseRow } from '@/features/money/ExpenseRow';
 import { useToday } from '@/features/useToday';
@@ -23,6 +25,7 @@ export default function MoneyScreen() {
   const dates = 'preset' in range ? presetRange(range.preset, today) : range.custom;
   const list = useExpenseList({ range: dates, categoryId });
   const categories = useMoneyCategories();
+  const banners = useBudgetBanners(today);
 
   if (!list.anyExpenses) {
     return (
@@ -54,22 +57,29 @@ export default function MoneyScreen() {
         stickySectionHeadersEnabled
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
-          <View
-            style={[
-              styles.summary,
-              { backgroundColor: colors.surface, borderColor: colors.outlineVariant },
-            ]}
-          >
-            <Text variant="labelLarge" style={{ color: colors.onSurfaceVariant }}>
-              {`Spent · ${rangeLabel(range)}`}
-              {categoryId ? ` · ${list.categories.get(categoryId)?.name ?? ''}` : ''}
-            </Text>
-            <Text variant="headlineMedium" style={amountStyle}>
-              {formatInr(list.totalPaise)}
-            </Text>
-            <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
-              {list.count === 1 ? '1 expense' : `${list.count} expenses`}
-            </Text>
+          <View>
+            {banners.length > 0 ? (
+              <View style={styles.banners}>
+                <BudgetBanners banners={banners} onPress={() => router.push('/settings/budgets')} />
+              </View>
+            ) : null}
+            <View
+              style={[
+                styles.summary,
+                { backgroundColor: colors.surface, borderColor: colors.outlineVariant },
+              ]}
+            >
+              <Text variant="labelLarge" style={{ color: colors.onSurfaceVariant }}>
+                {`Spent · ${rangeLabel(range)}`}
+                {categoryId ? ` · ${list.categories.get(categoryId)?.name ?? ''}` : ''}
+              </Text>
+              <Text variant="headlineMedium" style={amountStyle}>
+                {formatInr(list.totalPaise)}
+              </Text>
+              <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
+                {list.count === 1 ? '1 expense' : `${list.count} expenses`}
+              </Text>
+            </View>
           </View>
         }
         renderSectionHeader={({ section }) => (
@@ -117,6 +127,7 @@ export default function MoneyScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   listContent: { paddingBottom: 96 },
+  banners: { marginHorizontal: screenPadding, marginBottom: spacing.md },
   summary: {
     marginHorizontal: screenPadding,
     marginTop: spacing.xs,

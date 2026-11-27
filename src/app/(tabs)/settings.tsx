@@ -71,6 +71,13 @@ export default function SettingsScreen() {
           onPress={() => router.push('/settings/categories')}
         />
         <List.Item
+          title="Budgets"
+          description="Monthly limits per category and overall"
+          left={(p) => <List.Icon {...p} icon="chart-donut-variant" />}
+          right={(p) => <List.Icon {...p} icon="chevron-right" />}
+          onPress={() => router.push('/settings/budgets')}
+        />
+        <List.Item
           title="Monthly income"
           description={income ? `${formatInr(income)} a month` : 'Not set · see how much you save'}
           left={(p) => <List.Icon {...p} icon="cash-plus" />}

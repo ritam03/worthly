@@ -1,4 +1,4 @@
-import { budgetStatus } from './budget';
+import { bannerText, budgetBanners, budgetStatus, ordinal, paceHint } from './budget';
 
 describe('budgetStatus', () => {
   it('required case: ₹4,000 budget with ₹3,600 spent is a warning with ₹400 left', () => {
@@ -74,5 +74,66 @@ describe('budgetStatus', () => {
     expect(() => budgetStatus(10.5, 100)).toThrow(RangeError);
     expect(() => budgetStatus(10, 0)).toThrow(RangeError);
     expect(() => budgetStatus(10, -100)).toThrow(RangeError);
+  });
+});
+
+describe('budget banners', () => {
+  const food = { categoryId: 'food', name: 'Food', budgetPaise: 400000 };
+
+  it('uses the PRD copy at 90% and over 100%', () => {
+    expect(bannerText({ ...food, spentPaise: 360000 })).toBe('90% of Food budget used. ₹400 left.');
+    expect(bannerText({ ...food, spentPaise: 425000 })).toBe('Food budget exceeded by ₹250.');
+    expect(bannerText({ ...food, spentPaise: 400000 })).toBe('Food budget fully used.');
+    expect(bannerText({ ...food, spentPaise: 100 })).toBeNull();
+  });
+
+  it('names the overall budget', () => {
+    expect(
+      bannerText({ categoryId: null, name: '', budgetPaise: 3000000, spentPaise: 3100000 }),
+    ).toBe('Overall budget exceeded by ₹1,000.');
+  });
+
+  it('lists only budgets at 90% or more, exceeded first', () => {
+    const banners = budgetBanners([
+      { ...food, spentPaise: 380000 },
+      { categoryId: 'travel', name: 'Travel', budgetPaise: 100000, spentPaise: 120000 },
+      { categoryId: 'fun', name: 'Fun', budgetPaise: 100000, spentPaise: 10000 },
+    ]);
+    expect(banners.map((b) => [b.key, b.level])).toEqual([
+      ['travel', 'exceeded'],
+      ['food', 'warning'],
+    ]);
+  });
+});
+
+describe('ordinal', () => {
+  it.each([
+    [1, '1st'],
+    [2, '2nd'],
+    [3, '3rd'],
+    [4, '4th'],
+    [11, '11th'],
+    [12, '12th'],
+    [13, '13th'],
+    [21, '21st'],
+    [22, '22nd'],
+    [30, '30th'],
+  ])('%i → %s', (n, text) => expect(ordinal(n)).toBe(text));
+});
+
+describe('paceHint', () => {
+  const food = { categoryId: 'food', name: 'Food', budgetPaise: 400000 };
+
+  it('speaks up when spending runs well ahead of the month (PRD example)', () => {
+    // 10 Nov is 33% of November; 60% used is ahead by more than 10 points
+    expect(paceHint({ ...food, spentPaise: 240000 }, '2026-11-10')).toBe(
+      "It's the 10th and you've used 60% of Food.",
+    );
+  });
+
+  it('stays quiet when on pace, unused or already exceeded', () => {
+    expect(paceHint({ ...food, spentPaise: 160000 }, '2026-11-10')).toBeNull(); // 40%
+    expect(paceHint({ ...food, spentPaise: 0 }, '2026-11-10')).toBeNull();
+    expect(paceHint({ ...food, spentPaise: 500000 }, '2026-11-10')).toBeNull();
   });
 });

@@ -4,12 +4,14 @@ import { Button, FAB, ProgressBar, Text } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/BrandMark';
+import { BudgetBanners } from '@/components/BudgetBanners';
 import { DayRing } from '@/components/DayRing';
 import { EmptyState } from '@/components/EmptyState';
 import { formatDayLabel, greetingFor } from '@/domain/dates';
 import { mergeRecent } from '@/domain/entries';
 import { incomeProgress } from '@/domain/expenses';
 import { formatDuration, formatInr } from '@/domain/money';
+import { useBudgetBanners } from '@/features/budgets/budgetActions';
 import { useHomeMoney } from '@/features/money/expenseActions';
 import { ExpenseRow } from '@/features/money/ExpenseRow';
 import { useHomeTime } from '@/features/time/timeActions';
@@ -25,6 +27,7 @@ export default function HomeScreen() {
   const today = useToday();
   const money = useHomeMoney(today);
   const time = useHomeTime(today);
+  const banners = useBudgetBanners(today);
   const recent = mergeRecent(money.recent, time.recent, 6);
   const progress = incomeProgress(money.monthPaise, money.incomePaise);
   // "+" opens the tab used last (PROGRESS open question 4)
@@ -49,6 +52,7 @@ export default function HomeScreen() {
 
       {money.hasAny || time.hasAny ? (
         <ScrollView contentContainerStyle={styles.content}>
+          <BudgetBanners banners={banners} onPress={() => router.push('/settings/budgets')} />
           <View style={styles.tiles}>
             <View
               style={[

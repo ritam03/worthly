@@ -126,3 +126,14 @@ export function restoreExpense(db: AppDb, id: string): void {
     .run();
   notifyLocalWrite();
 }
+
+/** Paise spent per category in a date range (inclusive), for budget progress. */
+export function spentByCategory(db: AppDb, range: DateRange): Map<string, number> {
+  const rows = db
+    .select({ categoryId: expenses.categoryId, total: sum(expenses.amountPaise) })
+    .from(expenses)
+    .where(and(isNull(expenses.deletedAt), between(expenses.entryDate, range.start, range.end)))
+    .groupBy(expenses.categoryId)
+    .all();
+  return new Map(rows.map((r) => [r.categoryId, Number(r.total ?? 0)]));
+}

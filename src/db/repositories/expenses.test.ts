@@ -10,6 +10,7 @@ import {
   listExpenses,
   recentExpenses,
   restoreExpense,
+  spentByCategory,
   totalExpenses,
   updateExpense,
 } from './expenses';
@@ -68,6 +69,16 @@ describe('summaries', () => {
     deleteExpense(db, gone.id);
     expect(totalExpenses(db, NOV)).toBe(1550);
     expect(totalExpenses(db, { start: '2027-01-01', end: '2027-01-31' })).toBe(0);
+  });
+
+  it('sums spending per category in a range', () => {
+    spend(food, 1500, '2026-11-02');
+    spend(food, 12000, '2026-11-20');
+    spend(travel, 3000, '2026-11-21');
+    spend(travel, 9999, '2026-10-31');
+    const spent = spentByCategory(db, NOV);
+    expect(spent.get(food)).toBe(13500);
+    expect(spent.get(travel)).toBe(3000);
   });
 
   it('counts recent use per category', () => {

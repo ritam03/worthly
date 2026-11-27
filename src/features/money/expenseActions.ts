@@ -24,6 +24,7 @@ import { monthRange, toDateString, type DateRange } from '@/domain/dates';
 import { groupByDay, orderByUsage, usageSince } from '@/domain/entries';
 import { savedMessage, sumPaise } from '@/domain/expenses';
 import { formatInr } from '@/domain/money';
+import { crossedBudget } from '@/features/budgets/budgetActions';
 import { useLiveData } from '@/features/useLiveData';
 import { useAuth } from '@/store/auth';
 import { showSnackbar } from '@/store/snackbar';
@@ -112,19 +113,23 @@ export function addExpense(input: {
   note: string;
   entryDate: string;
 }): Expense {
-  const row = createExpense(db, {
-    userId: currentUserId(),
-    categoryId: input.categoryId,
-    amountPaise: input.amountPaise,
-    note: input.note,
-    entryDate: input.entryDate,
+  let row: Expense | undefined;
+  const notice = crossedBudget(today(), () => {
+    row = createExpense(db, {
+      userId: currentUserId(),
+      categoryId: input.categoryId,
+      amountPaise: input.amountPaise,
+      note: input.note,
+      entryDate: input.entryDate,
+    });
   });
+  const saved = savedMessage(input.amountPaise, input.categoryName);
   showSnackbar({
-    text: savedMessage(input.amountPaise, input.categoryName),
+    text: notice ? `${saved} · ${notice}` : saved,
     actionLabel: 'Undo',
-    onAction: () => deleteExpense(db, row.id),
+    onAction: () => deleteExpense(db, row!.id),
   });
-  return row;
+  return row!;
 }
 
 export function saveExpense(id: string, patch: ExpensePatch) {
