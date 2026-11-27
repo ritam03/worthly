@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 
+import { notifyDataChanged } from '@/db/changes';
 import { getSyncValue, setSyncValue } from '@/db/repositories/syncState';
 import type { AppDb } from '@/db/types';
 
@@ -72,6 +73,7 @@ export async function pullTable(
       if (newCursor) setSyncValue(tx, cursorKey(spec), newCursor);
     });
 
+    if (written > 0) notifyDataChanged(); // downloaded rows: let screens re-read
     const last = page[page.length - 1];
     after = { serverUpdatedAt: String(last.server_updated_at), pk: String(last[spec.pk]) };
     if (page.length < PULL_PAGE) break;

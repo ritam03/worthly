@@ -66,6 +66,8 @@ export default function RootLayout() {
                   name="add/time"
                   options={{ presentation: 'modal', title: 'New entry' }}
                 />
+                <Stack.Screen name="settings/categories" options={{ title: 'Categories' }} />
+                <Stack.Screen name="settings/category/[id]" options={{ title: 'Category' }} />
               </Stack.Protected>
               <Stack.Protected guard={signedIn && !initialSyncDone}>
                 <Stack.Screen name="setup" options={{ headerShown: false }} />

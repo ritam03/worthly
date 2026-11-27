@@ -1,5 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
 
+import { notifyDataChanged } from '../changes';
+
 import {
   budgets,
   categories,
@@ -54,6 +56,7 @@ export function wipeLocalData(db: AppDb): void {
       tx.delete(table).run();
     }
   });
+  notifyDataChanged();
 }
 
 /**

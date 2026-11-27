@@ -1,6 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { formatDistanceToNow } from 'date-fns';
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Dialog, List, Portal, Text, TextInput } from 'react-native-paper';
@@ -53,6 +54,17 @@ export default function SettingsScreen() {
             </Text>
           </View>
         </View>
+      </Card>
+
+      <SectionTitle text="Personalize" />
+      <Card theme={theme} padded={false}>
+        <List.Item
+          title="Categories & quick items"
+          description="Money and time categories, icons, presets"
+          left={(p) => <List.Icon {...p} icon="shape-outline" />}
+          right={(p) => <List.Icon {...p} icon="chevron-right" />}
+          onPress={() => router.push('/settings/categories')}
+        />
       </Card>
 
       <SectionTitle text="Sync" />
