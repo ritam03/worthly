@@ -22,3 +22,28 @@ describe('useLiveData', () => {
     expect(screen.getByText('Food, Rent')).toBeOnTheScreen();
   });
 });
+
+// Callers' read functions are usually stable (the React Compiler memoizes them), so the hook must
+// re-read on a data change even when `read` itself never changes.
+const readStable = () => rows.length;
+
+function Count() {
+  const count = useLiveData(readStable);
+  return <Text>{`${count} rows`}</Text>;
+}
+
+describe('useLiveData with a stable read function', () => {
+  it('still re-reads after every data change', async () => {
+    rows = ['Food'];
+    await render(<Count />);
+    expect(screen.getByText('1 rows')).toBeOnTheScreen();
+
+    rows = ['Food', 'Rent', 'Travel'];
+    await act(async () => notifyDataChanged());
+    expect(screen.getByText('3 rows')).toBeOnTheScreen();
+
+    rows = [];
+    await act(async () => notifyDataChanged());
+    expect(screen.getByText('0 rows')).toBeOnTheScreen();
+  });
+});

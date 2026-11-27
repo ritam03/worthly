@@ -4,12 +4,13 @@ import { SectionList, StyleSheet, View } from 'react-native';
 import { FAB, Text } from 'react-native-paper';
 
 import { EmptyState } from '@/components/EmptyState';
-import { relativeDayLabel, toDateString } from '@/domain/dates';
+import { relativeDayLabel } from '@/domain/dates';
 import { presetRange } from '@/domain/expenses';
 import { formatInr } from '@/domain/money';
 import { removeExpense, useExpenseList, useMoneyCategories } from '@/features/money/expenseActions';
 import { ExpenseRow } from '@/features/money/ExpenseRow';
 import { MoneyFilters, rangeLabel, type RangeChoice } from '@/features/money/MoneyFilters';
+import { useToday } from '@/features/useToday';
 import { amountStyle, radius, screenPadding, spacing, useAppTheme } from '@/theme';
 
 /** Expenses grouped by day with day totals, filtered by date range and category (UX 4.3). */
@@ -18,7 +19,7 @@ export default function MoneyScreen() {
   const [range, setRange] = useState<RangeChoice>({ preset: 'this-month' });
   const [categoryId, setCategoryId] = useState<string | null>(null);
 
-  const today = toDateString(new Date());
+  const today = useToday();
   const dates = 'preset' in range ? presetRange(range.preset, today) : range.custom;
   const list = useExpenseList({ range: dates, categoryId });
   const categories = useMoneyCategories();

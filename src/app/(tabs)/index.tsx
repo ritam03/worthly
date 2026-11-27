@@ -10,6 +10,7 @@ import { incomeProgress } from '@/domain/expenses';
 import { formatInr } from '@/domain/money';
 import { useHomeMoney } from '@/features/money/expenseActions';
 import { ExpenseRow } from '@/features/money/ExpenseRow';
+import { useToday } from '@/features/useToday';
 import { addRoute, useAddMode } from '@/store/addMode';
 import { amountStyle, radius, screenPadding, spacing, useAppTheme } from '@/theme';
 
@@ -17,7 +18,7 @@ export default function HomeScreen() {
   const { colors } = useAppTheme();
   const now = new Date();
   const mode = useAddMode((s) => s.mode);
-  const money = useHomeMoney();
+  const money = useHomeMoney(useToday());
   const progress = incomeProgress(money.monthPaise, money.incomePaise);
   // "+" opens the tab used last (PROGRESS open question 4)
   const openAdd = () => router.push(addRoute(mode));

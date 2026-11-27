@@ -24,6 +24,7 @@ import { expenseErrors, NOTE_MAX, quickItemOffer } from '@/domain/expenses';
 import { formatInr, paiseToInput, parseRupeesToPaise } from '@/domain/money';
 import { addQuickItem } from '@/features/categories/categoryActions';
 import { QuickItemDialog } from '@/features/categories/QuickItemDialog';
+import { useToday } from '@/features/useToday';
 import { radius, screenPadding, spacing, useAppTheme } from '@/theme';
 import { tint } from '@/theme/categories';
 
@@ -61,7 +62,7 @@ export function ExpenseForm({ expense, header, deletedElsewhere = false }: Props
 
   const { categories, quickItems } = useExpenseFormData(categoryId);
   const category = categories.find((c) => c.id === categoryId);
-  const today = toDateString(new Date());
+  const today = useToday();
   const errors = expenseErrors({ amount, categoryId, entryDate }, today);
   const shown = submitted ? errors : {};
   const paise = parseRupeesToPaise(amount);

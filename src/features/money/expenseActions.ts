@@ -93,9 +93,8 @@ export function useMoneyCategories() {
 }
 
 /** Home's money summary: today, this month against income, and the latest entries. */
-export function useHomeMoney() {
+export function useHomeMoney(day: string) {
   return useLiveData(() => {
-    const day = today();
     const userId = useAuth.getState().userId;
     return {
       hasAny: hasExpenses(db),

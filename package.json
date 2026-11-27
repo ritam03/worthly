@@ -70,20 +70,6 @@
     "prettier": "^3.10.1",
     "typescript": "~6.0.3"
   },
-  "jest": {
-    "preset": "jest-expo",
-    "globalSetup": "<rootDir>/jest.global-setup.js",
-    "moduleNameMapper": {
-      "^@/(.*)$": "<rootDir>/src/$1"
-    },
-    "testPathIgnorePatterns": [
-      "/node_modules/",
-      "/.expo/"
-    ],
-    "setupFiles": [
-      "<rootDir>/jest.setup.js"
-    ]
-  },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
       "eslint --fix",
