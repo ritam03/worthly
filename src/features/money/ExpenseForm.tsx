@@ -3,7 +3,6 @@ import { useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   View,
@@ -13,20 +12,20 @@ import { Button, Chip, Portal, Text, TextInput } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AmountInput } from '@/components/AmountInput';
-import { CategoryIcon } from '@/components/CategoryIcon';
+import { CategoryPill } from '@/components/CategoryPill';
 import { DateChip } from '@/components/DateChip';
 import { FormMessage } from '@/components/FormMessage';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { TextField } from '@/components/TextField';
-import type { Category, Expense, QuickItem } from '@/db/schema';
+import type { Expense, QuickItem } from '@/db/schema';
 import { toDateString } from '@/domain/dates';
-import { expenseErrors, NOTE_MAX, quickItemOffer } from '@/domain/expenses';
+import { quickItemOffer } from '@/domain/entries';
+import { expenseErrors, NOTE_MAX } from '@/domain/expenses';
 import { formatInr, paiseToInput, parseRupeesToPaise } from '@/domain/money';
 import { addQuickItem } from '@/features/categories/categoryActions';
 import { QuickItemDialog } from '@/features/categories/QuickItemDialog';
 import { useToday } from '@/features/useToday';
 import { radius, screenPadding, spacing, useAppTheme } from '@/theme';
-import { tint } from '@/theme/categories';
 
 import { addExpense, removeExpense, saveExpense, useExpenseFormData } from './expenseActions';
 
@@ -312,55 +311,12 @@ function SectionLabel({ text }: { text: string }) {
   );
 }
 
-/** A category choice in the add sheet: its icon tile and name, tinted when selected. */
-function CategoryPill({
-  category,
-  selected,
-  onPress,
-}: {
-  category: Category;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  const { colors } = useAppTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
-      accessibilityLabel={category.name}
-      style={[
-        styles.pill,
-        {
-          backgroundColor: selected ? tint(category.color, 0.14) : colors.surface,
-          borderColor: selected ? category.color : colors.outlineVariant,
-          borderWidth: selected ? 1.5 : StyleSheet.hairlineWidth,
-        },
-      ]}
-    >
-      <CategoryIcon icon={category.icon} color={category.color} size={30} />
-      <Text variant="labelLarge" numberOfLines={1} style={{ color: colors.onSurface }}>
-        {category.name}
-      </Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: screenPadding, gap: spacing.sm, paddingBottom: spacing.xl },
   label: { marginTop: spacing.md },
   bleed: { marginHorizontal: -screenPadding },
   chipRow: { gap: spacing.sm, paddingHorizontal: screenPadding },
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    minHeight: 48,
-    paddingLeft: spacing.sm,
-    paddingRight: spacing.lg,
-    borderRadius: radius.fab,
-  },
   quickRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   quickChip: { borderRadius: radius.card },
   emptyCats: {

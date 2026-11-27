@@ -4,12 +4,12 @@ import { SectionList, StyleSheet, View } from 'react-native';
 import { FAB, Text } from 'react-native-paper';
 
 import { EmptyState } from '@/components/EmptyState';
+import { EntryFilters, rangeLabel, type RangeChoice } from '@/components/EntryFilters';
 import { relativeDayLabel } from '@/domain/dates';
-import { presetRange } from '@/domain/expenses';
+import { presetRange } from '@/domain/entries';
 import { formatInr } from '@/domain/money';
 import { removeExpense, useExpenseList, useMoneyCategories } from '@/features/money/expenseActions';
 import { ExpenseRow } from '@/features/money/ExpenseRow';
-import { MoneyFilters, rangeLabel, type RangeChoice } from '@/features/money/MoneyFilters';
 import { useToday } from '@/features/useToday';
 import { amountStyle, radius, screenPadding, spacing, useAppTheme } from '@/theme';
 
@@ -40,7 +40,7 @@ export default function MoneyScreen() {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.background }]}>
-      <MoneyFilters
+      <EntryFilters
         range={range}
         onRangeChange={setRange}
         categoryId={categoryId}
@@ -76,7 +76,7 @@ export default function MoneyScreen() {
           <View style={[styles.dayHeader, { backgroundColor: colors.background }]}>
             <Text variant="titleSmall">{relativeDayLabel(section.date, today)}</Text>
             <Text variant="titleSmall" style={[amountStyle, { color: colors.onSurfaceVariant }]}>
-              {formatInr(section.totalPaise)}
+              {formatInr(section.total)}
             </Text>
           </View>
         )}

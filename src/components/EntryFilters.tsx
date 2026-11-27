@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { Chip, Menu, Portal } from 'react-native-paper';
 
-import { DatePickerDialog } from '@/components/DatePickerDialog';
+import { DatePickerDialog } from './DatePickerDialog';
 import type { Category } from '@/db/schema';
 import { formatDayLabel, parseDateString, toDateString, type DateRange } from '@/domain/dates';
-import { RANGE_PRESETS, type RangePreset } from '@/domain/expenses';
+import { RANGE_PRESETS, type RangePreset } from '@/domain/entries';
 import { screenPadding, spacing } from '@/theme';
 
 /** A preset ("This month") or days the user picked. */
@@ -17,6 +17,8 @@ type Props = {
   categoryId: string | null;
   onCategoryChange: (id: string | null) => void;
   categories: Category[];
+  /** Accent for the date picker (money = primary, time = secondary). */
+  accent?: string;
 };
 
 export function rangeLabel(choice: RangeChoice): string {
@@ -28,13 +30,14 @@ export function rangeLabel(choice: RangeChoice): string {
   return start === end ? fmt(start) : `${fmt(start)} – ${fmt(end)}`;
 }
 
-/** Filter chips over the Money list: date range and category (US-M3). */
-export function MoneyFilters({
+/** Filter chips over the Money and Time lists: date range and category (US-M3, US-T3). */
+export function EntryFilters({
   range,
   onRangeChange,
   categoryId,
   onCategoryChange,
   categories,
+  accent,
 }: Props) {
   const [menu, setMenu] = useState<'range' | 'category' | null>(null);
   // Custom range: pick the first day, then the last day
@@ -130,6 +133,7 @@ export function MoneyFilters({
           title={picking?.step === 'end' ? 'To which day?' : 'From which day?'}
           value={picking?.step === 'end' ? picking.start : today}
           minDate={picking?.step === 'end' ? picking.start : undefined}
+          accent={accent}
           onDismiss={() => setPicking(null)}
           onSelect={(date) => {
             if (picking?.step === 'end') {

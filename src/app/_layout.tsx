@@ -73,6 +73,10 @@ export default function RootLayout() {
                     name="expense/[id]"
                     options={{ presentation: 'modal', title: 'Edit expense' }}
                   />
+                  <Stack.Screen
+                    name="time-entry/[id]"
+                    options={{ presentation: 'modal', title: 'Edit time entry' }}
+                  />
                   <Stack.Screen name="settings/categories" options={{ title: 'Categories' }} />
                   <Stack.Screen name="settings/category/[id]" options={{ title: 'Category' }} />
                 </Stack.Protected>

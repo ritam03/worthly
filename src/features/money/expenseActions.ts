@@ -21,7 +21,8 @@ import { listQuickItems } from '@/db/repositories/quickItems';
 import { getUserSettings } from '@/db/repositories/userSettings';
 import type { Category, Expense } from '@/db/schema';
 import { monthRange, toDateString, type DateRange } from '@/domain/dates';
-import { groupByDay, orderByUsage, savedMessage, sumPaise, usageSince } from '@/domain/expenses';
+import { groupByDay, orderByUsage, usageSince } from '@/domain/entries';
+import { savedMessage, sumPaise } from '@/domain/expenses';
 import { formatInr } from '@/domain/money';
 import { useLiveData } from '@/features/useLiveData';
 import { useAuth } from '@/store/auth';
@@ -41,9 +42,6 @@ function currentUserId(): string {
 function categoryMap(): Map<string, Category> {
   return new Map(listCategories(db, 'money', { includeArchived: true }).map((c) => [c.id, c]));
 }
-
-/** Label for an expense whose category is gone (e.g. deleted on another phone mid-sync). */
-export const UNKNOWN_CATEGORY = { name: 'Uncategorized', icon: 'tag-outline', color: '#64748B' };
 
 /**
  * What the add/edit form needs: active categories, most used first, plus the selected one even if
@@ -78,7 +76,7 @@ export function useExpenseList({ range, categoryId }: ExpenseListFilter) {
   return useLiveData(() => {
     const rows = listExpenses(db, range, { categoryId });
     return {
-      sections: groupByDay(rows),
+      sections: groupByDay(rows, (e) => e.amountPaise),
       totalPaise: sumPaise(rows),
       count: rows.length,
       categories: categoryMap(),

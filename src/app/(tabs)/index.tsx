@@ -4,12 +4,16 @@ import { Button, FAB, ProgressBar, Text } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/BrandMark';
+import { DayRing } from '@/components/DayRing';
 import { EmptyState } from '@/components/EmptyState';
 import { formatDayLabel, greetingFor } from '@/domain/dates';
+import { mergeRecent } from '@/domain/entries';
 import { incomeProgress } from '@/domain/expenses';
-import { formatInr } from '@/domain/money';
+import { formatDuration, formatInr } from '@/domain/money';
 import { useHomeMoney } from '@/features/money/expenseActions';
 import { ExpenseRow } from '@/features/money/ExpenseRow';
+import { useHomeTime } from '@/features/time/timeActions';
+import { TimeEntryRow } from '@/features/time/TimeEntryRow';
 import { useToday } from '@/features/useToday';
 import { addRoute, useAddMode } from '@/store/addMode';
 import { amountStyle, radius, screenPadding, spacing, useAppTheme } from '@/theme';
@@ -18,7 +22,10 @@ export default function HomeScreen() {
   const { colors } = useAppTheme();
   const now = new Date();
   const mode = useAddMode((s) => s.mode);
-  const money = useHomeMoney(useToday());
+  const today = useToday();
+  const money = useHomeMoney(today);
+  const time = useHomeTime(today);
+  const recent = mergeRecent(money.recent, time.recent, 6);
   const progress = incomeProgress(money.monthPaise, money.incomePaise);
   // "+" opens the tab used last (PROGRESS open question 4)
   const openAdd = () => router.push(addRoute(mode));
@@ -40,7 +47,7 @@ export default function HomeScreen() {
         <BrandMark size={36} />
       </View>
 
-      {money.hasAny ? (
+      {money.hasAny || time.hasAny ? (
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.tiles}>
             <View
@@ -61,52 +68,63 @@ export default function HomeScreen() {
               style={[
                 styles.card,
                 styles.tile,
+                styles.timeTile,
                 { backgroundColor: colors.surface, borderColor: colors.outlineVariant },
               ]}
             >
-              <Text variant="labelLarge" style={{ color: colors.onSurfaceVariant }}>
-                This month
-              </Text>
-              <Text variant="headlineSmall" style={amountStyle}>
-                {formatInr(money.monthPaise)}
-              </Text>
+              <View style={styles.flex}>
+                <Text variant="labelLarge" style={{ color: colors.onSurfaceVariant }}>
+                  Time logged
+                </Text>
+                <Text variant="headlineSmall" style={amountStyle}>
+                  {formatDuration(time.todayMinutes)}
+                </Text>
+              </View>
+              <DayRing minutes={time.todayMinutes} size={40} thickness={5} showLabel={false} />
             </View>
           </View>
 
-          {progress ? (
-            <View
-              style={[
-                styles.card,
-                { backgroundColor: colors.surface, borderColor: colors.outlineVariant },
-              ]}
-            >
-              <View style={styles.between}>
-                <Text variant="titleSmall">
-                  {`${formatInr(money.monthPaise)} of ${formatInr(money.incomePaise ?? 0)}`}
-                </Text>
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: colors.surface, borderColor: colors.outlineVariant },
+            ]}
+          >
+            <View style={styles.between}>
+              <Text variant="titleSmall">
+                {progress
+                  ? `${formatInr(money.monthPaise)} of ${formatInr(money.incomePaise ?? 0)}`
+                  : `${formatInr(money.monthPaise)} spent this month`}
+              </Text>
+              {progress ? (
                 <Text variant="titleSmall" style={{ color: colors.onSurfaceVariant }}>
                   {`${progress.percent}%`}
                 </Text>
-              </View>
-              <ProgressBar
-                progress={progress.fraction}
-                color={progress.leftPaise < 0 ? colors.error : colors.primary}
-                style={[styles.bar, { backgroundColor: colors.surfaceVariant }]}
-                accessibilityLabel={`${progress.percent}% of monthly income spent`}
-              />
-              <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
-                {progress.leftPaise >= 0
-                  ? `${formatInr(progress.leftPaise)} left of your income this month`
-                  : `${formatInr(-progress.leftPaise)} more than your monthly income`}
-              </Text>
+              ) : null}
             </View>
-          ) : null}
+            {progress ? (
+              <>
+                <ProgressBar
+                  progress={progress.fraction}
+                  color={progress.leftPaise < 0 ? colors.error : colors.primary}
+                  style={[styles.bar, { backgroundColor: colors.surfaceVariant }]}
+                  accessibilityLabel={`${progress.percent}% of monthly income spent`}
+                />
+                <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
+                  {progress.leftPaise >= 0
+                    ? `${formatInr(progress.leftPaise)} left of your income this month`
+                    : `${formatInr(-progress.leftPaise)} more than your monthly income`}
+                </Text>
+              </>
+            ) : (
+              <Button compact style={styles.start} onPress={() => router.push('/settings')}>
+                Add your monthly income to see what you save
+              </Button>
+            )}
+          </View>
 
           <View style={[styles.between, styles.recentTitle]}>
             <Text variant="titleMedium">Recent</Text>
-            <Button compact onPress={() => router.navigate('/money')}>
-              See all
-            </Button>
           </View>
           <View
             style={[
@@ -115,16 +133,27 @@ export default function HomeScreen() {
               { backgroundColor: colors.background, borderColor: colors.outlineVariant },
             ]}
           >
-            {money.recent.map((expense) => (
-              <ExpenseRow
-                key={expense.id}
-                expense={expense}
-                category={money.categories.get(expense.categoryId)}
-                onPress={() =>
-                  router.push({ pathname: '/expense/[id]', params: { id: expense.id } })
-                }
-              />
-            ))}
+            {recent.map((r) =>
+              r.kind === 'money' ? (
+                <ExpenseRow
+                  key={r.item.id}
+                  expense={r.item}
+                  category={money.categories.get(r.item.categoryId)}
+                  onPress={() =>
+                    router.push({ pathname: '/expense/[id]', params: { id: r.item.id } })
+                  }
+                />
+              ) : (
+                <TimeEntryRow
+                  key={r.item.id}
+                  entry={r.item}
+                  category={time.categories.get(r.item.categoryId)}
+                  onPress={() =>
+                    router.push({ pathname: '/time-entry/[id]', params: { id: r.item.id } })
+                  }
+                />
+              ),
+            )}
           </View>
         </ScrollView>
       ) : (
@@ -168,6 +197,9 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   tile: { flex: 1, gap: spacing.xs },
+  timeTile: { flexDirection: 'row', alignItems: 'center' },
+  flex: { flex: 1, gap: spacing.xs },
+  start: { alignSelf: 'flex-start', marginLeft: -spacing.sm },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   bar: { height: 8, borderRadius: 4 },
   recentTitle: { marginTop: spacing.sm },
