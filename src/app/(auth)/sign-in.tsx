@@ -9,6 +9,7 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { TextField } from '@/components/TextField';
 import { isValidEmail, normalizeEmail } from '@/domain/auth';
 import { resendSignUpCode, signIn } from '@/features/auth/authService';
+import { GoogleButton } from '@/features/auth/GoogleButton';
 import { spacing } from '@/theme';
 
 export default function SignInScreen() {
@@ -91,6 +92,7 @@ export default function SignInScreen() {
       <PrimaryButton onPress={submit} loading={busy} disabled={busy}>
         Sign in
       </PrimaryButton>
+      <GoogleButton onError={setError} withDivider />
     </AuthScreen>
   );
 }

@@ -1,11 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import type { ComponentProps } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { Button, Text } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { TAGLINE } from '@/components/BrandMark';
+import { GoogleButton } from '@/features/auth/GoogleButton';
 import { useAuth } from '@/store/auth';
 import { radius, screenPadding, spacing, useAppTheme } from '@/theme';
 
@@ -21,6 +22,7 @@ const promises: { icon: IconName; text: string }[] = [
 export default function WelcomeScreen() {
   const { colors } = useAppTheme();
   const localOnly = useAuth((s) => s.localOnly);
+  const [googleError, setGoogleError] = useState<string | null>(null);
   const onBrand = colors.onBrand;
   const muted = 'rgba(236, 253, 245, 0.72)';
 
@@ -48,6 +50,15 @@ export default function WelcomeScreen() {
       </View>
 
       <View style={styles.actions}>
+        <GoogleButton
+          onError={setGoogleError}
+          onBrand={{ text: onBrand, border: 'rgba(236, 253, 245, 0.35)' }}
+        />
+        {googleError ? (
+          <Text variant="bodySmall" style={[styles.note, { color: colors.gold }]}>
+            {googleError}
+          </Text>
+        ) : null}
         <Button
           mode="contained"
           buttonColor={onBrand}

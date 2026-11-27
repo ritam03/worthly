@@ -3,6 +3,8 @@
  * functions; each returns { ok } or { ok: false, message } with a friendly message.
  */
 import type { AuthError, Session, SupabaseClient } from '@supabase/supabase-js';
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
 
 import { db } from '@/db/client';
 import {
@@ -11,6 +13,7 @@ import {
   wipeLocalData,
 } from '@/db/repositories/syncState';
 import { authErrorMessage, normalizeEmail } from '@/domain/auth';
+import { readEnv } from '@/lib/env';
 import { getSupabase } from '@/lib/supabase';
 import { resetSyncStatus, whenSyncIdle } from '@/features/sync-status/syncService';
 import { useAuth } from '@/store/auth';
@@ -156,4 +159,56 @@ export async function deleteAccount(): Promise<AuthResult> {
   }
   await signOut();
   return { ok: true };
+}
+
+let googleAvailable: Promise<boolean> | null = null;
+
+/**
+ * Whether "Continue with Google" is switched on in Supabase (public auth settings), so the button
+ * only appears when it works. Cached for the app session; false when offline.
+ */
+export function isGoogleSignInAvailable(): Promise<boolean> {
+  if (googleAvailable) return googleAvailable;
+  const env = readEnv();
+  if (!env) return Promise.resolve(false);
+  googleAvailable = fetch(`${env.supabaseUrl}/auth/v1/settings`, {
+    headers: { apikey: env.supabasePublishableKey },
+  })
+    .then((r) => r.json())
+    .then((settings: { external?: { google?: boolean } }) => settings.external?.google === true)
+    .catch(() => {
+      googleAvailable = null; // try again next time
+      return false;
+    });
+  return googleAvailable;
+}
+
+/**
+ * Google sign-in through the browser (ADR-12): Supabase sends the user to Google, Google sends
+ * them back to worthly://auth-callback (exp://.../--/auth-callback in Expo Go) with a one-time
+ * code, and the app exchanges it for a session (PKCE). A new Google user gets an account; an
+ * existing email is linked (Supabase identity linking). `cancelled` means the user closed it.
+ */
+export async function signInWithGoogle(): Promise<AuthResult | { ok: false; cancelled: true }> {
+  try {
+    const redirectTo = Linking.createURL('auth-callback');
+    const { data, error } = await client().auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo, skipBrowserRedirect: true },
+    });
+    if (error || !data.url) return fail(error ?? new Error('No sign-in URL'));
+
+    const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+    if (result.type !== 'success') return { ok: false, cancelled: true };
+
+    const params = new URL(result.url).searchParams;
+    const code = params.get('code');
+    if (!code) {
+      const reason = params.get('error_description') ?? params.get('error') ?? 'No code returned';
+      return fail(new Error(reason));
+    }
+    return attempt(() => client().auth.exchangeCodeForSession(code));
+  } catch (error) {
+    return fail(error as Error);
+  }
 }

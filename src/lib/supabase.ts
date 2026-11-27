@@ -24,6 +24,8 @@ export function getSupabase(): SupabaseClient | null {
           autoRefreshToken: true,
           persistSession: true,
           detectSessionInUrl: false,
+          // PKCE: an OAuth redirect carries a one-time code that only this app can exchange
+          flowType: 'pkce',
         },
       })
     : null;

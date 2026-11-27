@@ -73,6 +73,8 @@ export default function RootLayout() {
               <Stack.Protected guard={!signedIn}>
                 <Stack.Screen name="(auth)" options={{ headerShown: false }} />
               </Stack.Protected>
+              {/* Google sign-in redirect target: reachable in every state */}
+              <Stack.Screen name="auth-callback" options={{ headerShown: false }} />
             </Stack>
           ) : (
             <EmptyState
