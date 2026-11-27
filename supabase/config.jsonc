@@ -192,6 +192,8 @@
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
     // Worthly: where Google sign-in may return. exp://** is for Expo Go during development (PKCE
     // makes a stolen code useless); remove it before a public release (docs/PROGRESS.md).
+    // Note: Supabase rejects redirects to private LAN IPs (exp://192.168.x.x) even when listed
+    // exactly, so Google sign-in in Expo Go needs `npx expo start --tunnel` (exp.direct host).
     "additional_redirect_urls": ["worthly://**", "exp://**"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
