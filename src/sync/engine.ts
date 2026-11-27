@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 
-import { ensureLocalOwner } from '@/db/repositories/syncState';
+import { ensureLocalOwner, markInitialSyncDone } from '@/db/repositories/syncState';
 import type { AppDb } from '@/db/types';
 
 import { pullTable } from './pull';
@@ -39,6 +39,11 @@ export class SyncEngine {
     return this.running !== null;
   }
 
+  /** Resolves when no sync is running (sign-out waits for this before wiping local data). */
+  async whenIdle(): Promise<void> {
+    while (this.running) await this.running.catch(() => undefined);
+  }
+
   /** Starts a sync, or joins the current one and queues one more run after it. */
   requestSync(): Promise<SyncOutcome> {
     if (this.running) {
@@ -70,6 +75,7 @@ export class SyncEngine {
       for (const spec of SYNC_TABLES) pushed += await pushTable(this.db, this.remote, spec);
       let pulled = 0;
       for (const spec of SYNC_TABLES) pulled += await pullTable(this.db, this.remote, spec);
+      markInitialSyncDone(this.db);
       return { ok: true, pushed, pulled, ownerChanged };
     } catch (error) {
       const message =

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light only" />
+    <title>Reset your password</title>
+  </head>
+  <body
+    style="
+      margin: 0;
+      padding: 0;
+      background: #f1f5f4;
+      font-family: -apple-system, 'Segoe UI', Roboto, Inter, Helvetica, Arial, sans-serif;
+      color: #0f172a;
+    "
+  >
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      style="background: #f1f5f4; padding: 32px 12px"
+    >
+      <tr>
+        <td align="center">
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            style="max-width: 480px; background: #ffffff; border-radius: 20px; overflow: hidden"
+          >
+            <tr>
+              <td style="background: #022c22; padding: 28px 32px">
+                <table role="presentation" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td
+                      style="
+                        width: 40px;
+                        height: 40px;
+                        border-radius: 12px;
+                        background: #065f46;
+                        color: #ecfdf5;
+                        font-size: 22px;
+                        font-weight: 700;
+                        text-align: center;
+                        vertical-align: middle;
+                      "
+                    >
+                      W
+                    </td>
+                    <td
+                      style="
+                        padding-left: 12px;
+                        color: #ecfdf5;
+                        font-size: 20px;
+                        font-weight: 600;
+                        letter-spacing: -0.3px;
+                      "
+                    >
+                      Worthly<span style="color: #f2c14e">.</span>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 32px 32px 8px">
+                <h1
+                  style="
+                    margin: 0 0 12px;
+                    font-size: 22px;
+                    line-height: 28px;
+                    font-weight: 600;
+                    letter-spacing: -0.3px;
+                  "
+                >
+                  Reset your password
+                </h1>
+                <p style="margin: 0; font-size: 15px; line-height: 22px; color: #475569">
+                  Enter this code in the app, then choose a new password.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding: 24px 32px">
+                <div
+                  style="
+                    display: inline-block;
+                    padding: 16px 28px;
+                    border-radius: 14px;
+                    background: #ecfdf5;
+                    border: 1px solid #a7f3d0;
+                    font-size: 34px;
+                    line-height: 40px;
+                    font-weight: 700;
+                    letter-spacing: 10px;
+                    color: #022c22;
+                    font-family: 'SF Mono', Menlo, Consolas, monospace;
+                  "
+                >
+                  {{ .Token }}
+                </div>
+                <p style="margin: 12px 0 0; font-size: 13px; color: #64748b">
+                  This code expires in 10 minutes.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 32px 32px">
+                <p style="margin: 0; font-size: 13px; line-height: 20px; color: #64748b">
+                  Didn't ask for this? Ignore this email. Your password stays the same, and nobody
+                  can change it without this code.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 20px 32px;
+                  border-top: 1px solid #e2e8f0;
+                  font-size: 12px;
+                  line-height: 18px;
+                  color: #94a3b8;
+                "
+              >
+                Make every rupee and every hour count.<br />Sent to {{ .Email }} because this
+                address was used in the Worthly app.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

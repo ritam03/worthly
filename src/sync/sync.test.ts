@@ -8,7 +8,11 @@ import {
   listExpenses,
   updateExpense,
 } from '@/db/repositories/expenses';
-import { getSyncValue } from '@/db/repositories/syncState';
+import {
+  ensureLocalOwner,
+  getSyncValue,
+  hasCompletedInitialSync,
+} from '@/db/repositories/syncState';
 import { createTimeEntry } from '@/db/repositories/timeEntries';
 import { getUserSettings } from '@/db/repositories/userSettings';
 import { createTestDb } from '@/db/testing/createTestDb';
@@ -30,8 +34,10 @@ let server: FakeRemote;
 let phoneA: Phone;
 let phoneB: Phone;
 
+/** A signed-in phone: the owner is recorded at sign-in, before any data can be created. */
 function newPhone(): Phone {
   const db = createTestDb();
+  ensureLocalOwner(db, USER);
   return { db, engine: new SyncEngine(db, server) };
 }
 
@@ -162,8 +168,10 @@ describe('sync engine', () => {
     });
     await phoneA.engine.requestSync();
 
+    expect(hasCompletedInitialSync(phoneB.db)).toBe(false);
     const outcome = await phoneB.engine.requestSync();
     expect(outcome).toMatchObject({ ok: true, pulled: 3 });
+    expect(hasCompletedInitialSync(phoneB.db)).toBe(true);
     expect(listExpenses(phoneB.db, NOV)).toEqual([
       expect.objectContaining({ amountPaise: 18000, note: 'Biryani', dirty: false }),
     ]);

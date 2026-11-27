@@ -21,7 +21,7 @@ describe('EmptyState', () => {
     );
     expect(screen.getByRole('header')).toHaveTextContent('Every rupee, accounted for');
     expect(screen.getByText('Your expenses appear here.')).toBeOnTheScreen();
-    fireEvent.press(screen.getByText('Add an expense'));
+    await fireEvent.press(screen.getByText('Add an expense'));
     expect(onAction).toHaveBeenCalledTimes(1);
   });
 

@@ -224,4 +224,10 @@ describe('ensureLocalOwner', () => {
     expect(getSyncValue(db, 'cursor:categories')).toBeUndefined();
     expect(getSyncValue(db, 'owner_user_id')).toBe(OTHER);
   });
+
+  it('wipes rows that have no recorded owner (written after a sign-out)', () => {
+    food(); // e.g. a late download after sign-out wiped sync_state
+    expect(ensureLocalOwner(db, OTHER)).toBe(true);
+    expect(listCategories(db, 'money')).toHaveLength(0);
+  });
 });

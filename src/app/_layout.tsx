@@ -9,30 +9,42 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/EmptyState';
 import { useDatabaseMigrations } from '@/db/client';
-import { startSyncService } from '@/features/sync-status/syncService';
+import { startAuthListener } from '@/features/auth/authService';
+import { startSyncService, syncNow } from '@/features/sync-status/syncService';
+import { useAuth } from '@/store/auth';
+import { useSyncStatus } from '@/store/syncStatus';
 import { fontAssets, navDarkTheme, navLightTheme, paperDarkTheme, paperLightTheme } from '@/theme';
 
-// Keep the splash screen up until fonts and the database are ready, so nothing flashes.
+// Keep the splash screen up until fonts, the database and the session are ready.
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const isDark = useColorScheme() === 'dark';
   const [fontsLoaded, fontError] = useFonts(fontAssets);
   const migrations = useDatabaseMigrations();
+  const authStatus = useAuth((s) => s.status);
+  const initialSyncDone = useSyncStatus((s) => s.initialSyncDone);
+
   // On a font error we still continue: the app falls back to the system font.
   const fontsReady = fontsLoaded || fontError !== null;
   const dbReady = migrations.success;
-  const ready = fontsReady && (dbReady || migrations.error !== undefined);
+  const dbFailed = migrations.error !== undefined;
+  const ready = fontsReady && ((dbReady && authStatus !== 'loading') || dbFailed);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
 
   useEffect(() => {
-    if (dbReady) startSyncService();
+    if (!dbReady) return;
+    startSyncService();
+    // The first download starts the moment a user signs in.
+    startAuthListener(() => void syncNow());
   }, [dbReady]);
 
   if (!ready) return null;
+
+  const signedIn = authStatus === 'signed-in';
 
   return (
     <SafeAreaProvider>
@@ -41,17 +53,26 @@ export default function RootLayout() {
           {/* 'auto' picks dark icons on a light theme and light icons on a dark theme */}
           <StatusBar style="auto" />
           {dbReady ? (
+            // Auth gate: each group only exists while its guard is true; Expo Router
+            // redirects automatically when the user signs in or out.
             <Stack screenOptions={{ headerShadowVisible: false }}>
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              <Stack.Screen
-                name="add/money"
-                options={{ presentation: 'modal', title: 'New entry' }}
-              />
-              <Stack.Screen
-                name="add/time"
-                options={{ presentation: 'modal', title: 'New entry' }}
-              />
-              <Stack.Screen name="(auth)/welcome" options={{ headerShown: false }} />
+              <Stack.Protected guard={signedIn && initialSyncDone}>
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                <Stack.Screen
+                  name="add/money"
+                  options={{ presentation: 'modal', title: 'New entry' }}
+                />
+                <Stack.Screen
+                  name="add/time"
+                  options={{ presentation: 'modal', title: 'New entry' }}
+                />
+              </Stack.Protected>
+              <Stack.Protected guard={signedIn && !initialSyncDone}>
+                <Stack.Screen name="setup" options={{ headerShown: false }} />
+              </Stack.Protected>
+              <Stack.Protected guard={!signedIn}>
+                <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+              </Stack.Protected>
             </Stack>
           ) : (
             <EmptyState

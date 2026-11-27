@@ -1,10 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { router } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { Button, Text } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { TAGLINE } from '@/components/BrandMark';
+import { useAuth } from '@/store/auth';
 import { radius, screenPadding, spacing, useAppTheme } from '@/theme';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
@@ -15,9 +17,10 @@ const promises: { icon: IconName; text: string }[] = [
   { icon: 'shield-check-outline', text: 'Private by design. Only you can see your data' },
 ];
 
-/** Brand-first welcome. The sign-in buttons are wired up in Slice 3. */
+/** Brand-first welcome: the first screen a signed-out user sees. */
 export default function WelcomeScreen() {
   const { colors } = useAppTheme();
+  const localOnly = useAuth((s) => s.localOnly);
   const onBrand = colors.onBrand;
   const muted = 'rgba(236, 253, 245, 0.72)';
 
@@ -47,17 +50,30 @@ export default function WelcomeScreen() {
       <View style={styles.actions}>
         <Button
           mode="contained"
-          disabled
           buttonColor={onBrand}
           textColor={colors.brand}
           contentStyle={styles.buttonContent}
+          labelStyle={styles.label}
           style={styles.button}
+          onPress={() => router.push('/sign-up')}
         >
-          Get started
+          Create your account
         </Button>
-        <Text variant="bodySmall" style={[styles.note, { color: muted }]}>
-          Sign-in arrives in the next update.
-        </Text>
+        <Button
+          mode="outlined"
+          textColor={onBrand}
+          contentStyle={styles.buttonContent}
+          labelStyle={styles.label}
+          style={[styles.button, { borderColor: 'rgba(236, 253, 245, 0.35)' }]}
+          onPress={() => router.push('/sign-in')}
+        >
+          I already have an account
+        </Button>
+        {localOnly ? (
+          <Text variant="bodySmall" style={[styles.note, { color: muted }]}>
+            Cloud sign-in is not configured in this build (.env missing).
+          </Text>
+        ) : null}
       </View>
     </SafeAreaView>
   );
@@ -73,5 +89,6 @@ const styles = StyleSheet.create({
   actions: { gap: spacing.md, paddingBottom: spacing.xl },
   button: { borderRadius: radius.card },
   buttonContent: { height: 52 },
+  label: { fontSize: 16, letterSpacing: 0.2 },
   note: { textAlign: 'center' },
 });
