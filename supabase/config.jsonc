@@ -230,7 +230,7 @@
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-      "email_sent": 2,
+      "email_sent": 100, // Worthly: Brevo free plan allows 300/day; 100/hour covers bursts of friend sign-ups
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
       "sms_sent": 30,
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
@@ -285,18 +285,16 @@
       // },
 
       // Worthly: branded emails that show the 6-digit code ({{ .Token }}) instead of a link.
-      // Disabled until a custom SMTP sender is configured: on the free plan, Supabase refuses
-      // template changes while the built-in sender is used (entitlement auth.email_templates).
-      // "template": {
-      //   "confirmation": {
-      //     "subject": "{{ .Token }} is your Worthly code",
-      //     "content_path": "./supabase/templates/confirmation.html"
-      //   },
-      //   "recovery": {
-      //     "subject": "{{ .Token }} is your Worthly reset code",
-      //     "content_path": "./supabase/templates/recovery.html"
-      //   }
-      // },
+      "template": {
+        "confirmation": {
+          "subject": "{{ .Token }} is your Worthly code",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "{{ .Token }} is your Worthly reset code",
+          "content_path": "./supabase/templates/recovery.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
