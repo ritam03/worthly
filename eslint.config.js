@@ -9,6 +9,7 @@ module.exports = defineConfig([
       'dist/*',
       '.expo/*',
       'coverage/*',
+      '.bundle-check/*',
       'android/*',
       'ios/*',
       'src/db/migrations/*',

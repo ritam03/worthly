@@ -35,3 +35,8 @@ jobs:
 
       - name: Test
         run: npm test -- --ci
+
+      # The same JavaScript bundling step EAS Build runs, so a broken release bundle fails here
+      # instead of costing a cloud build
+      - name: Release bundle (Android)
+        run: mkdir -p .bundle-check && npm run bundle:check

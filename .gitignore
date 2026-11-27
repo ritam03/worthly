@@ -53,3 +53,6 @@ coverage/
 # Android build outputs
 *.apk
 *.aab
+
+# `npm run bundle:check` output (the same JS bundling step EAS Build runs)
+.bundle-check/

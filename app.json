@@ -19,7 +19,7 @@
       "versionCode": 1
     },
     "web": {
-      "output": "server",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -45,6 +45,17 @@
       "reactCompiler": true
     },
     "description": "Make every rupee and every hour count. Track money and time, offline-first.",
-    "backgroundColor": "#022C22"
+    "backgroundColor": "#022C22",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "37592c93-eb8a-4986-a00d-5345c1b8b44f"
+      }
+    },
+    "owner": "ritam-pal"
   }
 }

@@ -1,6 +1,6 @@
 import 'expo-sqlite/localStorage/install';
 
-import { Appearance } from 'react-native';
+import { Appearance, Platform } from 'react-native';
 import { create } from 'zustand';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
@@ -18,6 +18,9 @@ function readStored(): ThemePreference {
 
 /** Overrides the app's color scheme; 'unspecified' follows the phone (PRD 5.8 default). */
 function apply(preference: ThemePreference) {
+  // Only on the phone: build tools load this file on the web/server side too, where
+  // setColorScheme does not exist (it broke the first EAS build at import time)
+  if (Platform.OS === 'web' || typeof Appearance.setColorScheme !== 'function') return;
   Appearance.setColorScheme(preference === 'system' ? 'unspecified' : preference);
 }
 

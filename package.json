@@ -16,7 +16,8 @@
     "ship": "node scripts/ship.js",
     "prepare": "husky",
     "db:generate": "drizzle-kit generate",
-    "docs:privacy": "node scripts/privacy-policy.js"
+    "docs:privacy": "node scripts/privacy-policy.js",
+    "bundle:check": "expo export:embed --eager --platform android --dev false --bundle-output .bundle-check/index.android.bundle --assets-dest .bundle-check"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
