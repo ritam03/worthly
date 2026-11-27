@@ -102,6 +102,13 @@ export default function SettingsScreen() {
           onPress={() => setThemeOpen(true)}
         />
         <List.Item
+          title="Privacy policy"
+          description="What Worthly stores and how to export or delete it"
+          left={(p) => <List.Icon {...p} icon="shield-lock-outline" />}
+          right={(p) => <List.Icon {...p} icon="chevron-right" />}
+          onPress={() => router.push('/settings/privacy')}
+        />
+        <List.Item
           title="Export data (CSV)"
           description="Every expense and time entry, for Sheets or Excel"
           disabled={exporting}

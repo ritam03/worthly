@@ -96,6 +96,7 @@ export default function RootLayout() {
                   />
                   <Stack.Screen name="settings/categories" options={{ title: 'Categories' }} />
                   <Stack.Screen name="settings/budgets" options={{ title: 'Budgets' }} />
+                  <Stack.Screen name="settings/privacy" options={{ title: 'Privacy policy' }} />
                 </Stack.Protected>
                 {/* The category editor serves both Settings and onboarding step 2 */}
                 <Stack.Protected guard={appReady}>
