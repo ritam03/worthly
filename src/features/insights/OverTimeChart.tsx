@@ -108,14 +108,7 @@ export function OverTimeChart({ points, toAxis, axisLabel, format, color, line, 
           stackData={points.map((p, i) => ({
             label: p.bucket.label,
             onPress: () => select(i),
-            stacks: (p.segments ?? [])
-              .filter((s) => s.value > 0)
-              .map((s) => ({
-                value: toAxis(s.value),
-                color: selected === null || selected === i ? s.color : tint(s.color, 0.35),
-                // 2px surface gap between stacked segments
-                marginBottom: 2,
-              })),
+            stacks: stacksFor(p.segments ?? [], selected === null || selected === i, toAxis),
           }))}
           barWidth={barWidth}
           spacing={gap}
@@ -143,6 +136,22 @@ export function OverTimeChart({ points, toAxis, axisLabel, format, color, line, 
       )}
     </View>
   );
+}
+
+/**
+ * Segments for one stacked bar. The chart library reads each bar's first segment, so a bucket
+ * with nothing logged gets one invisible zero segment instead of an empty list (that crashed the
+ * Time insights on empty days).
+ */
+function stacksFor(segments: Segment[], active: boolean, toAxis: (value: number) => number) {
+  const visible = segments.filter((s) => s.value > 0);
+  if (visible.length === 0) return [{ value: 0, color: 'transparent' }];
+  return visible.map((s) => ({
+    value: toAxis(s.value),
+    color: active ? s.color : tint(s.color, 0.35),
+    // 2px surface gap between stacked segments
+    marginBottom: 2,
+  }));
 }
 
 /** A round axis top at or just above the largest value (1, 1.5, 2, 2.5, 3, 5, 7.5 × 10ⁿ). */
