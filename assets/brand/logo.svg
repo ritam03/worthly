@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#065F46"/>
+      <stop offset="1" stop-color="#022C22"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.3" cy="0.22" r="0.75">
+      <stop offset="0" stop-color="#10B981" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#C7F9E5"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FDE68A"/>
+      <stop offset="1" stop-color="#E0A82E"/>
+    </linearGradient>
+  </defs><clipPath id="r"><rect width="1024" height="1024" rx="232"/></clipPath><g clip-path="url(#r)"><rect width="1024" height="1024" fill="url(#bg)"/><rect width="1024" height="1024" fill="url(#halo)"/>
+    <path d="M218.55999999999995,496.32 L337.28,731.52 L469.44,529.92 L601.6,731.52 L720.32,420.15999999999997" fill="none" stroke="url(#ink)" stroke-width="94.08000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="770.5975064536925" cy="288.30012458371226" r="60.480000000000004" fill="url(#gold)"/>
+    <circle cx="752.4535064536925" cy="268.9465245837123" r="16.934400000000004" fill="#FFFFFF" opacity="0.55"/></g></svg>

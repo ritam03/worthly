@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AddModeSwitch } from '@/components/AddModeSwitch';
-import { PlaceholderScreen } from '@/components/PlaceholderScreen';
+import { EmptyState } from '@/components/EmptyState';
 import { screenPadding, useAppTheme } from '@/theme';
 
 export default function AddMoneyScreen() {
@@ -11,7 +11,12 @@ export default function AddMoneyScreen() {
       <View style={styles.switch}>
         <AddModeSwitch value="money" />
       </View>
-      <PlaceholderScreen title="Add expense" subtitle="The expense form is coming in Slice 5" />
+      <EmptyState
+        tone="money"
+        icon="cash-fast"
+        title="Three taps to log a spend"
+        message="Pick a category, tap a quick item like Chai ₹15, and save. The full form arrives in the next update."
+      />
     </View>
   );
 }

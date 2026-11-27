@@ -1,4 +1,12 @@
-import { monthRange, parseDateString, previousPeriod, toDateString, weekRange } from './dates';
+import {
+  formatDayLabel,
+  greetingFor,
+  monthRange,
+  parseDateString,
+  previousPeriod,
+  toDateString,
+  weekRange,
+} from './dates';
 
 // jest.global-setup.js runs every test in Asia/Kolkata (IST, UTC+5:30).
 
@@ -115,5 +123,26 @@ describe('previousPeriod', () => {
 
   it('rejects a range whose end is before its start', () => {
     expect(() => previousPeriod({ start: '2026-11-18', end: '2026-11-17' })).toThrow(RangeError);
+  });
+});
+
+describe('greetingFor', () => {
+  it.each([
+    [4, 59, 'Good evening'],
+    [5, 0, 'Good morning'],
+    [11, 59, 'Good morning'],
+    [12, 0, 'Good afternoon'],
+    [16, 59, 'Good afternoon'],
+    [17, 0, 'Good evening'],
+    [23, 30, 'Good evening'],
+  ])('%i:%i is %s', (h, m, expected) => {
+    expect(greetingFor(new Date(2026, 10, 27, h, m))).toBe(expected);
+  });
+});
+
+describe('formatDayLabel', () => {
+  it('formats as weekday, day and short month', () => {
+    expect(formatDayLabel(new Date(2026, 10, 27))).toBe('Fri, 27 Nov');
+    expect(formatDayLabel(new Date(2026, 0, 5))).toBe('Mon, 5 Jan');
   });
 });

@@ -7,6 +7,7 @@ import {
   differenceInCalendarDays,
   endOfMonth,
   endOfWeek,
+  format,
   startOfMonth,
   startOfWeek,
   subMonths,
@@ -86,4 +87,17 @@ export function previousPeriod(range: DateRange): DateRange {
   const prevEnd = addDays(start, -1);
   const prevStart = addDays(prevEnd, -(length - 1));
   return { start: toDateString(prevStart), end: toDateString(prevEnd) };
+}
+
+/** Greeting for the local time of day: 5:00–11:59 morning, 12:00–16:59 afternoon, else evening. */
+export function greetingFor(date: Date): 'Good morning' | 'Good afternoon' | 'Good evening' {
+  const hour = date.getHours();
+  if (hour >= 5 && hour < 12) return 'Good morning';
+  if (hour >= 12 && hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+/** Short Indian-style day label: "Fri, 27 Nov" (UX_FLOWS.md principle 7). */
+export function formatDayLabel(date: Date): string {
+  return format(date, 'EEE, d MMM');
 }

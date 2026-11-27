@@ -1,5 +1,12 @@
-import { PlaceholderScreen } from '@/components/PlaceholderScreen';
+import { EmptyState } from '@/components/EmptyState';
 
 export default function InsightsScreen() {
-  return <PlaceholderScreen title="Insights" subtitle="Charts are coming in Slice 8" />;
+  return (
+    <EmptyState
+      tone="brand"
+      icon="star-four-points-outline"
+      title="Insights take shape as you log"
+      message="After a few entries, you'll see trends, category splits and gentle nudges here."
+    />
+  );
 }

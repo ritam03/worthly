@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AddModeSwitch } from '@/components/AddModeSwitch';
-import { PlaceholderScreen } from '@/components/PlaceholderScreen';
+import { EmptyState } from '@/components/EmptyState';
 import { screenPadding, useAppTheme } from '@/theme';
 
 export default function AddTimeScreen() {
@@ -11,7 +11,12 @@ export default function AddTimeScreen() {
       <View style={styles.switch}>
         <AddModeSwitch value="time" />
       </View>
-      <PlaceholderScreen title="Add time" subtitle="The time form is coming in Slice 6" />
+      <EmptyState
+        tone="time"
+        icon="clock-plus-outline"
+        title="Log an hour in seconds"
+        message="Pick an activity, set the duration, and save. The full form arrives in an upcoming update."
+      />
     </View>
   );
 }

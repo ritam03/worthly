@@ -1,5 +1,15 @@
-import { PlaceholderScreen } from '@/components/PlaceholderScreen';
+import { router } from 'expo-router';
+
+import { EmptyState } from '@/components/EmptyState';
 
 export default function MoneyScreen() {
-  return <PlaceholderScreen title="Money" subtitle="Expense list is coming in Slice 5" />;
+  return (
+    <EmptyState
+      icon="wallet-outline"
+      title="Every rupee, accounted for"
+      message="Your expenses will appear here, grouped by day with a total for each."
+      actionLabel="Add an expense"
+      onAction={() => router.push('/add/money')}
+    />
+  );
 }

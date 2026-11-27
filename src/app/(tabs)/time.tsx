@@ -1,5 +1,16 @@
-import { PlaceholderScreen } from '@/components/PlaceholderScreen';
+import { router } from 'expo-router';
+
+import { EmptyState } from '@/components/EmptyState';
 
 export default function TimeScreen() {
-  return <PlaceholderScreen title="Time" subtitle="Time list is coming in Slice 6" />;
+  return (
+    <EmptyState
+      tone="time"
+      icon="timer-sand"
+      title="Hours, well spent"
+      message="Log how you spend your time and see where your days really go."
+      actionLabel="Log time"
+      onAction={() => router.push('/add/time')}
+    />
+  );
 }
