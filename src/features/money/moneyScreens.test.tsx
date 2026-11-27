@@ -24,7 +24,7 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock(
   'react-native-safe-area-context',
-  () => require('react-native-safe-area-context/jest/mock').default,
+  () => jest.requireActual('react-native-safe-area-context/jest/mock').default,
 );
 jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => {
   const { View } = jest.requireActual('react-native');
