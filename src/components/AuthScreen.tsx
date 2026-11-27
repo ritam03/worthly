@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useCanGoBack } from 'expo-router';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { IconButton, Text } from 'react-native-paper';
@@ -19,6 +19,7 @@ type Props = {
 /** Shared frame for sign-in, sign-up, code and reset screens: calm, keyboard-aware, one column. */
 export function AuthScreen({ title, subtitle, children, footer, showBack = true }: Props) {
   const { colors } = useAppTheme();
+  const canGoBack = useCanGoBack();
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
       <KeyboardAvoidingView
@@ -26,7 +27,7 @@ export function AuthScreen({ title, subtitle, children, footer, showBack = true 
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <View style={styles.topBar}>
-          {showBack && router.canGoBack() ? (
+          {showBack && canGoBack ? (
             <IconButton icon="arrow-left" accessibilityLabel="Back" onPress={() => router.back()} />
           ) : (
             <View style={styles.topSpacer} />

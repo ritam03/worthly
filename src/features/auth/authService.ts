@@ -3,6 +3,7 @@
  * functions; each returns { ok } or { ok: false, message } with a friendly message.
  */
 import type { AuthError, Session, SupabaseClient } from '@supabase/supabase-js';
+import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 
@@ -161,6 +162,18 @@ export async function deleteAccount(): Promise<AuthResult> {
   return { ok: true };
 }
 
+/**
+ * Where Google sign-in returns to. While developing (app loaded from the Metro dev server, i.e.
+ * Expo Go) it must be Expo Go's own exp:// link, because Expo Go cannot open worthly:// links.
+ * Expo's createURL picked worthly:// there (it did not detect Expo Go), so the browser could
+ * never hand the code back. A real build (APK) uses the app's own scheme.
+ */
+export function authRedirectUrl(): string {
+  const devServerHost = __DEV__ ? Constants.expoConfig?.hostUri : undefined;
+  if (devServerHost) return `exp://${devServerHost}/--/auth-callback`;
+  return Linking.createURL('auth-callback', { scheme: 'worthly' });
+}
+
 let googleAvailable: Promise<boolean> | null = null;
 
 /**
@@ -191,7 +204,7 @@ export function isGoogleSignInAvailable(): Promise<boolean> {
  */
 export async function signInWithGoogle(): Promise<AuthResult | { ok: false; cancelled: true }> {
   try {
-    const redirectTo = Linking.createURL('auth-callback');
+    const redirectTo = authRedirectUrl();
     const { data, error } = await client().auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo, skipBrowserRedirect: true },
@@ -199,6 +212,7 @@ export async function signInWithGoogle(): Promise<AuthResult | { ok: false; canc
     if (error || !data.url) return fail(error ?? new Error('No sign-in URL'));
 
     const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+    if (__DEV__) console.log('[auth] Google sign-in:', result.type, 'redirect', redirectTo);
     if (result.type !== 'success') return { ok: false, cancelled: true };
 
     const params = new URL(result.url).searchParams;
