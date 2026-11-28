@@ -94,3 +94,14 @@ describe('Time list stays live', () => {
     expect(screen.getByText('Night sleep')).toBeOnTheScreen();
   });
 });
+
+describe('Time list on Android', () => {
+  it('keeps view clipping off (it crashed the release APK when a save added a row)', async () => {
+    await render(
+      <PaperProvider theme={paperLightTheme}>
+        <TimeScreen />
+      </PaperProvider>,
+    );
+    expect(screen.getByTestId('time-list').props.removeClippedSubviews).toBe(false);
+  });
+});

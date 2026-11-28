@@ -102,6 +102,13 @@ describe('Money list stays live', () => {
   });
 });
 
+describe('Money list on Android', () => {
+  it('keeps view clipping off (it crashed the release APK when a save added a row)', async () => {
+    await render(wrap(<MoneyScreen />));
+    expect(screen.getByTestId('money-list').props.removeClippedSubviews).toBe(false);
+  });
+});
+
 describe('Home stays live', () => {
   it('updates today, the month and Recent right away', async () => {
     await render(wrap(<HomeScreen />));
