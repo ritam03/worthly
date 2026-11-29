@@ -20,7 +20,7 @@ import { TextField } from '@/components/TextField';
 import type { QuickItem, TimeEntry } from '@/db/schema';
 import { partsToMinutes } from '@/domain/categories';
 import { relativeDayLabel, toDateString } from '@/domain/dates';
-import { quickItemOffer } from '@/domain/entries';
+import { keepOrder, quickItemOffer } from '@/domain/entries';
 import { formatDuration } from '@/domain/money';
 import { ACTIVITY_MAX, DAY_MINUTES, minutesToFields, timeErrors } from '@/domain/time';
 import { addQuickItem } from '@/features/categories/categoryActions';
@@ -64,11 +64,12 @@ export function TimeEntryForm({ entry, header, deletedElsewhere = false }: Props
   const [deleting, setDeleting] = useState(false);
   const gone = deletedElsewhere && !deleting;
 
-  const { categories, quickItems, dayMinutesOthers } = useTimeFormData(
-    categoryId,
-    entryDate,
-    entry?.id,
-  );
+  const data = useTimeFormData(categoryId, entryDate, entry?.id);
+  const { quickItems, dayMinutesOthers } = data;
+  // Chips keep the order they had when the sheet opened: re-sorting them by usage after Save
+  // or Delete, while the sheet closes, crashed the Android app (see keepOrder).
+  const [chipOrder] = useState(() => data.categories.map((c) => c.id));
+  const categories = keepOrder(data.categories, chipOrder);
   const category = categories.find((c) => c.id === categoryId);
   const today = useToday();
   const errors = timeErrors({ hours, minutes, categoryId, entryDate }, today);

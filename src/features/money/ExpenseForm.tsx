@@ -19,7 +19,7 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { TextField } from '@/components/TextField';
 import type { Expense, QuickItem } from '@/db/schema';
 import { toDateString } from '@/domain/dates';
-import { quickItemOffer } from '@/domain/entries';
+import { keepOrder, quickItemOffer } from '@/domain/entries';
 import { expenseErrors, NOTE_MAX } from '@/domain/expenses';
 import { formatInr, paiseToInput, parseRupeesToPaise } from '@/domain/money';
 import { addQuickItem } from '@/features/categories/categoryActions';
@@ -60,7 +60,12 @@ export function ExpenseForm({ expense, header, deletedElsewhere = false }: Props
   const [deleting, setDeleting] = useState(false);
   const gone = deletedElsewhere && !deleting;
 
-  const { categories, quickItems } = useExpenseFormData(categoryId);
+  const data = useExpenseFormData(categoryId);
+  const { quickItems } = data;
+  // Chips keep the order they had when the sheet opened: re-sorting them by usage after Save
+  // or Delete, while the sheet closes, crashed the Android app (see keepOrder).
+  const [chipOrder] = useState(() => data.categories.map((c) => c.id));
+  const categories = keepOrder(data.categories, chipOrder);
   const category = categories.find((c) => c.id === categoryId);
   const today = useToday();
   const errors = expenseErrors({ amount, categoryId, entryDate }, today);

@@ -1,5 +1,6 @@
 import {
   groupByDay,
+  keepOrder,
   mergeRecent,
   orderByUsage,
   presetRange,
@@ -78,6 +79,18 @@ describe('orderByUsage', () => {
   });
   it('looks back 60 days', () => {
     expect(usageSince('2026-11-27')).toBe('2026-09-28');
+  });
+});
+
+describe('keepOrder', () => {
+  const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
+  it('keeps the opening order even when the new order differs (no chip moves on save)', () => {
+    const now = [{ id: 'food' }, { id: 'rent' }, { id: 'travel' }];
+    expect(ids(keepOrder(now, ['rent', 'travel', 'food']))).toEqual(['rent', 'travel', 'food']);
+  });
+  it('puts new items at the end and drops ones that are gone', () => {
+    const now = [{ id: 'new' }, { id: 'travel' }, { id: 'rent' }];
+    expect(ids(keepOrder(now, ['rent', 'food', 'travel']))).toEqual(['rent', 'travel', 'new']);
   });
 });
 

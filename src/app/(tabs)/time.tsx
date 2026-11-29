@@ -58,11 +58,6 @@ export default function TimeScreen() {
       />
 
       <SectionList
-        // Android turns view clipping on by default for lists; under the new architecture
-        // inserting a row at the top (every save) crashed the release APK with "The specified
-        // child already has a parent". Our lists are small, so clipping saves nothing.
-        removeClippedSubviews={false}
-        testID="time-list"
         sections={list.sections}
         keyExtractor={(item) => item.id}
         stickySectionHeadersEnabled

@@ -50,6 +50,8 @@ import HomeScreen from '@/app/(tabs)/index';
 import MoneyScreen from '@/app/(tabs)/money';
 // eslint-disable-next-line import/first
 import { removeExpense, saveExpense } from './expenseActions';
+// eslint-disable-next-line import/first
+import { ExpenseForm } from './ExpenseForm';
 
 void createTestDb; // the mock above builds the database
 const today = new Date();
@@ -102,13 +104,6 @@ describe('Money list stays live', () => {
   });
 });
 
-describe('Money list on Android', () => {
-  it('keeps view clipping off (it crashed the release APK when a save added a row)', async () => {
-    await render(wrap(<MoneyScreen />));
-    expect(screen.getByTestId('money-list').props.removeClippedSubviews).toBe(false);
-  });
-});
-
 describe('Home stays live', () => {
   it('updates today, the month and Recent right away', async () => {
     await render(wrap(<HomeScreen />));
@@ -120,5 +115,32 @@ describe('Home stays live', () => {
     expect(within(screen.getByText('Spent today').parent!).getByText(/₹/).props.children).not.toBe(
       lunchTotal,
     );
+  });
+});
+
+describe('Add sheet category chips', () => {
+  const chipNames = () => screen.getAllByRole('radio').map((c) => c.props.accessibilityLabel);
+
+  it('never re-sort while the sheet is open (moving them as it closed crashed Android)', async () => {
+    const books = createCategory(db, { userId: USER, kind: 'money', name: 'Books', icon: 'book' });
+    const gifts = createCategory(db, { userId: USER, kind: 'money', name: 'Gifts', icon: 'gift' });
+    await render(wrap(<ExpenseForm />));
+    const opened = chipNames();
+    expect(opened.indexOf('Books')).toBeLessThan(opened.indexOf('Gifts'));
+
+    // Saving (or deleting) changes "most used first": Gifts would jump ahead of Books
+    await act(async () => {
+      for (let i = 0; i < 3; i++) {
+        createExpense(db, { userId: USER, categoryId: gifts.id, amountPaise: 100, entryDate: day });
+      }
+    });
+    expect(chipNames()).toEqual(opened);
+
+    // A category added meanwhile goes at the end; nothing else moves
+    await act(async () => {
+      createCategory(db, { userId: USER, kind: 'money', name: 'Pets', icon: 'paw' });
+    });
+    expect(chipNames()).toEqual([...opened, 'Pets']);
+    void books;
   });
 });

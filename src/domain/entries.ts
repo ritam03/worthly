@@ -74,6 +74,21 @@ export function orderByUsage<T extends { id: string; sortOrder: number }>(
   );
 }
 
+/**
+ * Keeps items in the order they had when a form opened (`order`, a list of ids): items not in it
+ * (new since then) go at the end, items that are gone drop out. Nothing ever moves.
+ *
+ * Why: the add/edit sheet re-reads categories when an entry is saved or deleted, and "most used
+ * first" would re-sort the chips while the sheet is closing. On Android, moving a view inside a
+ * closing screen crashes the app ("The specified child already has a parent"; PROGRESS.md).
+ */
+export function keepOrder<T extends { id: string }>(items: T[], order: string[]): T[] {
+  const rank = new Map(order.map((id, i) => [id, i]));
+  const known = items.filter((item) => rank.has(item.id));
+  known.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
+  return [...known, ...items.filter((item) => !rank.has(item.id))];
+}
+
 /** How far back "most used" looks. */
 export const USAGE_WINDOW_DAYS = 60;
 
