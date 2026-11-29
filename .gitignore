@@ -78,3 +78,10 @@ logcat*.txt
 
 # OS files
 Thumbs.db
+
+# Internal product and development docs: kept on this PC only, never in the public repo
+/docs/
+/CHANGELOG.md
+/CLAUDE.md
+/AGENTS.md
+/.claude/
